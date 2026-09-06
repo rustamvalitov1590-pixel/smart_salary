@@ -34,6 +34,14 @@
     </div>
 
 
+    <div id="donate-banner" class="donate-banner">
+        <span class="donate-banner-text">
+            <span data-i18n="donate_title">Угостить разработчика чаем ☕</span>
+        </span>
+        <button class="donate-banner-btn" onclick="toggleDonateModal(true)" data-i18n="donate_banner_btn">Поддержать</button>
+        <button class="donate-banner-close" onclick="dismissDonateBanner()" aria-label="Закрыть">✕</button>
+    </div>
+
     <div class="app-container" id="workspace">
         <header class="gsap-reveal">
             <div class="header-top">
@@ -150,6 +158,14 @@
                     </div>
                 </div>
 
+                <div class="field" style="margin-top: 15px;">
+                    <label data-i18n="label_avg_daily_wage">Средний дневной заработок</label>
+                    <input type="number" id="avg-daily-wage" placeholder="0" oninput="calculate()">
+                    <div style="font-size: 10px; color: var(--text-muted); margin-top: 5px;" data-i18n="sub_avg_daily_wage">
+                        За последние 12 мес., уточните у бухгалтерии — нужен для расчета отпускных
+                    </div>
+                </div>
+
                 <div class="grid-2" style="margin-top: 15px;">
                     <div class="field">
                         <label data-i18n="label_month">Месяц 2026</label>
@@ -181,12 +197,49 @@
 
                 <div class="additional-options" style="margin-top: 20px;">
                     <label class="checkbox-container">
-                        <input type="checkbox" id="joint-role" onchange="calculate()">
+                        <input type="checkbox" id="joint-role" onchange="toggleJointDetails()">
                         <div class="checkbox-label">
                             <span class="main-label" data-i18n="label_joint">Доплата за совмещение (30%)</span>
                             <span class="sub-label" data-i18n="sub_joint">Начисляется от основного оклада</span>
                         </div>
                     </label>
+
+                    <div id="joint-details" style="display: none; padding: 15px; background: rgba(0,0,0,0.02); border-radius: 12px; margin-top: 8px; border: 1px dashed var(--border-color);">
+                        <div class="grid-2">
+                            <div class="field">
+                                <label data-i18n="label_joint_period">Совмещение с</label>
+                                <input type="date" id="joint-start" onchange="calculate()">
+                            </div>
+                            <div class="field">
+                                <label data-i18n="label_joint_period_end">Совмещение по</label>
+                                <input type="date" id="joint-end" onchange="calculate()">
+                            </div>
+                        </div>
+                        <div style="font-size: 10px; color: var(--text-muted); margin-top: 5px;" data-i18n="joint_period_hint">
+                            * Необязательно. Если не указать — доплата считается за весь месяц
+                        </div>
+                    </div>
+
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="sick-leave-toggle" onchange="toggleSickDetails()">
+                        <div class="checkbox-label">
+                            <span class="main-label" data-i18n="label_sick">Больничный</span>
+                            <span class="sub-label" data-i18n="sub_sick">Период временной нетрудоспособности (опоздание/отсутствие на вахте)</span>
+                        </div>
+                    </label>
+
+                    <div id="sick-details" style="display: none; padding: 15px; background: rgba(0,0,0,0.02); border-radius: 12px; margin-top: 8px; border: 1px dashed var(--border-color);">
+                        <div class="grid-2">
+                            <div class="field">
+                                <label data-i18n="label_sick_start">Больничный с</label>
+                                <input type="date" id="sick-start" onchange="calculate()">
+                            </div>
+                            <div class="field">
+                                <label data-i18n="label_sick_end">Больничный по</label>
+                                <input type="date" id="sick-end" onchange="calculate()">
+                            </div>
+                        </div>
+                    </div>
 
                     <label class="checkbox-container">
                         <input type="checkbox" id="driving-allowance" onchange="toggleDrivingDetails()">
@@ -505,6 +558,15 @@
                 <span data-i18n="footer_shift">Вахта</span> (<span data-i18n="footer_code">Код</span> 062): 650 ₸/<span data-i18n="footer_day">день</span>
             </div>
         </footer>
+    </div>
+
+    <div id="donate-modal-overlay" class="donate-modal-overlay" onclick="toggleDonateModal(false)">
+        <div class="donate-modal-card" onclick="event.stopPropagation()">
+            <button class="donate-modal-close" onclick="toggleDonateModal(false)" aria-label="Закрыть">✕</button>
+            <div class="donate-modal-title" data-i18n="donate_title">Угостить разработчика чаем ☕</div>
+            <img src="donate-qr.png" alt="Halyk QR" class="donate-qr-img">
+            <div class="donate-modal-sub" data-i18n="donate_sub">Отсканируйте QR в приложении банка</div>
+        </div>
     </div>
 
     <script src="schedules.js"></script>

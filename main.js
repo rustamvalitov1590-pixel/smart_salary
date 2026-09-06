@@ -11,7 +11,9 @@ const CONFIG = {
     UNION_FEE: 0.01,         // Профсоюзный взнос (Код 440)
     MEDICAL_EXAM_RATE: 0.05805275580518526, // Код 290
     FITNESS_DEDUCTION: 22263,  // Удержание за фитнес
-    DRIVER_SALARY_4: 652076.8831168831
+    DRIVER_SALARY_4: 652076.8831168831,
+    SICK_LEAVE_MRP_COUNT: 50,   // Больничный: фикс. выплата за каждый затронутый месяц
+    RESORT_ALLOWANCE_MRP: 120   // Курортно-санаторное пособие к отпуску
 };
 
 const HOLIDAY_BONUSES = {
@@ -203,7 +205,25 @@ const TRANSLATIONS = {
         footer_code: "Код",
         schedule_prefix: "График",
         schedule_day: "дневной",
-        schedule_night_day: "день+ночь"
+        schedule_night_day: "день+ночь",
+        label_sick: "Больничный",
+        sub_sick: "Период временной нетрудоспособности (опоздание/отсутствие на вахте)",
+        label_sick_start: "Больничный с",
+        label_sick_end: "Больничный по",
+        row_sick: "Больничный (пособие)",
+        label_joint_period: "Совмещение с",
+        label_joint_period_end: "Совмещение по",
+        joint_period_hint: "* Необязательно. Если не указать — доплата считается за весь месяц",
+        label_avg_daily_wage: "Средний дневной заработок",
+        sub_avg_daily_wage: "Автооценка по окладу и графику (грубо). Впишите точную сумму от бухгалтерии, если она известна",
+        row_vacation_pay: "Отпускные",
+        row_resort: "Курортно-санаторное пособие",
+        formula_sick: "МРП × 50 (за месяц, попавший в период)",
+        formula_vacation: "СреднедневнойЗаработок × ДниОтпуска",
+        formula_resort: "МРП × 120",
+        donate_title: "Угостить разработчика чаем ☕",
+        donate_sub: "Отсканируйте QR в приложении банка",
+        donate_banner_btn: "Поддержать"
     },
     kk: {
         app_title: "Smart Salary",
@@ -370,7 +390,25 @@ const TRANSLATIONS = {
         footer_code: "Код",
         schedule_prefix: "Кесте",
         schedule_day: "күндізгі",
-        schedule_night_day: "күн+түн"
+        schedule_night_day: "күн+түн",
+        label_sick: "Ауру демалысы",
+        sub_sick: "Уақытша еңбекке жарамсыздық кезеңі (вахтаға кешігу/келмеу)",
+        label_sick_start: "Ауру демалысы басы",
+        label_sick_end: "Ауру демалысы соңы",
+        row_sick: "Ауру демалысы (жәрдемақы)",
+        label_joint_period: "Қоса атқару басы",
+        label_joint_period_end: "Қоса атқару соңы",
+        joint_period_hint: "* Міндетті емес. Көрсетілмесе — толық айға есептеледі",
+        label_avg_daily_wage: "Орташа күндік жалақы",
+        sub_avg_daily_wage: "Оклад пен кесте бойынша автобағалау (болжамды). Дәл соманы бухгалтериядан білсеңіз, өзгертіңіз",
+        row_vacation_pay: "Демалыс ақысы",
+        row_resort: "Курорттық-санаториялық жәрдемақы",
+        formula_sick: "АЕК × 50 (кезеңге түскен ай үшін)",
+        formula_vacation: "ОрташаКүндікЖалақы × ДемалысКүндері",
+        formula_resort: "АЕК × 120",
+        donate_title: "Әзірлеушіге шай сыйлау ☕",
+        donate_sub: "Банк қосымшасында QR-ды сканерлеңіз",
+        donate_banner_btn: "Қолдау көрсету"
     }
 };
 
@@ -501,6 +539,8 @@ function initApp() {
     document.getElementById('month').value = currentState.selectedMonth;
     document.getElementById('base-salary').value = currentState.salary;
     document.getElementById('schedule-select').value = currentState.selectedGraph;
+
+    initDonateBanner();
     
     if (document.getElementById('joint-role')) document.getElementById('joint-role').checked = currentState.joint;
     if (document.getElementById('alimony-percent')) document.getElementById('alimony-percent').value = currentState.alimony;
@@ -708,6 +748,69 @@ function toggleNightDetails() {
 }
 
 
+function toggleJointDetails() {
+    const cb = document.getElementById('joint-role');
+    const details = document.getElementById('joint-details');
+    if (!cb || !details) return;
+
+    if (cb.checked) {
+        details.style.display = 'block';
+        gsap.fromTo(details, { height: 0, opacity: 0 }, { height: 'auto', opacity: 1, duration: 0.4, ease: "power2.out" });
+    } else {
+        gsap.to(details, {
+            height: 0,
+            opacity: 0,
+            duration: 0.3,
+            ease: "power2.in",
+            onComplete: () => details.style.display = 'none'
+        });
+    }
+    calculate();
+}
+
+function toggleSickDetails() {
+    const cb = document.getElementById('sick-leave-toggle');
+    const details = document.getElementById('sick-details');
+    if (!cb || !details) return;
+
+    if (cb.checked) {
+        details.style.display = 'block';
+        gsap.fromTo(details, { height: 0, opacity: 0 }, { height: 'auto', opacity: 1, duration: 0.4, ease: "power2.out" });
+    } else {
+        gsap.to(details, {
+            height: 0,
+            opacity: 0,
+            duration: 0.3,
+            ease: "power2.in",
+            onComplete: () => details.style.display = 'none'
+        });
+    }
+    calculate();
+}
+
+function toggleDonateModal(show) {
+    const overlay = document.getElementById('donate-modal-overlay');
+    if (!overlay) return;
+    if (show) {
+        overlay.classList.add('open');
+    } else {
+        overlay.classList.remove('open');
+    }
+}
+
+function dismissDonateBanner() {
+    const banner = document.getElementById('donate-banner');
+    if (banner) banner.classList.add('hidden');
+    localStorage.setItem('donateBannerDismissed', 'true');
+}
+
+function initDonateBanner() {
+    if (localStorage.getItem('donateBannerDismissed') === 'true') {
+        const banner = document.getElementById('donate-banner');
+        if (banner) banner.classList.add('hidden');
+    }
+}
+
 function handleUnionToggle() {
     const isChecked = document.getElementById('union-fee-toggle').checked;
     const currentMonth = currentState.selectedMonth;
@@ -783,10 +886,68 @@ function _calculate() {
     const bonusMRPCount = HOLIDAY_BONUSES[currentState.selectedMonth] || 0;
     const code116 = bonusMRPCount * CONFIG.MRP_2026;
     
-    // СОВМЕЩЕНИЕ (Пункт 30%)
+    // СОВМЕЩЕНИЕ (Пункт 30% — пропорционально периоду, если период указан)
     const jointRoleCheckbox = document.getElementById('joint-role');
     currentState.hasJointRole = jointRoleCheckbox ? jointRoleCheckbox.checked : false;
-    const code030 = currentState.hasJointRole ? (totalHours * R * 0.30) : 0;
+    let jointFormulaNote = t('formula_course_hours');
+    let code030 = 0;
+    if (currentState.hasJointRole) {
+        let jointBaseHours = totalHours;
+        const jStartVal = document.getElementById('joint-start')?.value;
+        const jEndVal = document.getElementById('joint-end')?.value;
+        if (jStartVal && jEndVal) {
+            const jStart = new Date(jStartVal);
+            const jEnd = new Date(jEndVal);
+            const monthStart = new Date(2026, currentState.selectedMonth, 1);
+            const monthEnd = new Date(2026, currentState.selectedMonth + 1, 0);
+            if (!isNaN(jStart) && !isNaN(jEnd) && jEnd >= jStart) {
+                const overlapStart = jStart > monthStart ? jStart : monthStart;
+                const overlapEnd = jEnd < monthEnd ? jEnd : monthEnd;
+                const overlapDays = Math.max(0, Math.round((overlapEnd - overlapStart) / 86400000));
+                const daysInMonth = monthEnd.getDate();
+                jointBaseHours = totalHours * (overlapDays / daysInMonth);
+                jointFormulaNote = `${overlapDays}/${daysInMonth} ${t('formula_days')} × ${t('formula_course_hours')}`;
+            }
+        }
+        code030 = jointBaseHours * R * 0.30;
+    }
+
+    // БОЛЬНИЧНЫЙ (фикс. 50 МРП за каждый календарный месяц, попавший в период нетрудоспособности)
+    let code_sick = 0;
+    const sickStartVal = document.getElementById('sick-start')?.value;
+    const sickEndVal = document.getElementById('sick-end')?.value;
+    if (sickStartVal && sickEndVal) {
+        const sStart = new Date(sickStartVal);
+        const sEnd = new Date(sickEndVal);
+        const monthStart = new Date(2026, currentState.selectedMonth, 1);
+        const monthEnd = new Date(2026, currentState.selectedMonth + 1, 0);
+        if (!isNaN(sStart) && !isNaN(sEnd) && sEnd >= sStart && sStart <= monthEnd && sEnd >= monthStart) {
+            code_sick = CONFIG.SICK_LEAVE_MRP_COUNT * CONFIG.MRP_2026;
+        }
+    }
+
+    // ОТПУСКНЫЕ + КУРОРТНО-САНАТОРНОЕ (начисляются в месяце начала отпуска)
+    let code_vacation_pay = 0;
+    let code_resort = 0;
+    const vacStartVal = document.getElementById('vacation-start')?.value;
+    const vacEndVal = document.getElementById('vacation-end')?.value;
+    let avgDailyWage = parseFloat(document.getElementById('avg-daily-wage')?.value) || 0;
+    if (avgDailyWage === 0) {
+        avgDailyWage = estimateAvgDailyWage();
+        const wageInput = document.getElementById('avg-daily-wage');
+        if (wageInput && document.activeElement !== wageInput && avgDailyWage > 0) {
+            wageInput.value = Math.round(avgDailyWage);
+        }
+    }
+    if (vacStartVal && vacEndVal) {
+        const vStart = new Date(vacStartVal);
+        const vEnd = new Date(vacEndVal);
+        if (!isNaN(vStart) && !isNaN(vEnd) && vEnd >= vStart && vStart.getMonth() === currentState.selectedMonth) {
+            const vacationDays = Math.round((vEnd - vStart) / 86400000) + 1;
+            code_vacation_pay = avgDailyWage * vacationDays;
+            code_resort = CONFIG.RESORT_ALLOWANCE_MRP * CONFIG.MRP_2026;
+        }
+    }
     
     // МЕДОСМОТР (КОД 290)
     const medExamCheckbox = document.getElementById('med-exam-allowance');
@@ -810,7 +971,7 @@ function _calculate() {
     }
 
     const otherGross = parseFloat(document.getElementById('input-other-gross').value) || 0;
-    const totalGrossCalculated = code001 + code027 + code028 + code115 + code002 + shiftAllowance + medAdd + code116 + code290 + code030 + codeDriving + code010 + codeDiscretePay + code154 + annualBonus + otherGross;
+    const totalGrossCalculated = code001 + code027 + code028 + code115 + code002 + shiftAllowance + medAdd + code116 + code290 + code030 + codeDriving + code010 + codeDiscretePay + code154 + annualBonus + otherGross + code_sick + code_vacation_pay + code_resort;
 
     
     // НАЛОГИ И УДЕРЖАНИЯ (ПО РАСЧЕТНОМУ ЛИСТКУ)
@@ -858,7 +1019,7 @@ function _calculate() {
 
     updateDisplay({
         totalGrossCalculated, totalNet, salaryNet, festiveNet, freeBalance, totalExpenses, opv, vosms, ipn, unionFee, R, isCritical, expenseRatio, alimonyAmount, fitnessAmount,
-        code001, code027, code028, code115, code002, shiftAllowance, medAdd, code116, code290, code030, codeDriving, code010, codeDiscretePay, code154, annualBonus, otherGross,
+        code001, code027, code028, code115, code002, shiftAllowance, medAdd, code116, code290, code030, codeDriving, code010, codeDiscretePay, code154, annualBonus, otherGross, code_sick, code_vacation_pay, code_resort,
         formulas: {
             f001: `${workHoursClean}ч × ${Math.round(R)}`,
             f027: `${holidayHours}ч × ${Math.round(R)}`,
@@ -868,7 +1029,11 @@ function _calculate() {
             f115: `${Math.round(bonusBase).toLocaleString()} × 25%`,
             f290: `${Math.round(code001).toLocaleString()} × 5.805%`,
             fDriving: codeDriving > 0 ? `${Math.round(CONFIG.DRIVER_SALARY_4/norm)}/ч × ${totalHours}ч × ${document.getElementById('driver-rate').value}%` : '',
-            fIPN: `(${Math.round(totalGrossCalculated-opv-vosms).toLocaleString()} - 129,750) × 10%`
+            fIPN: `(${Math.round(totalGrossCalculated-opv-vosms).toLocaleString()} - 129,750) × 10%`,
+            f030: jointFormulaNote,
+            fSick: t('formula_sick'),
+            fVacation: `${formatCurrency(avgDailyWage)} × ${vacStartVal && vacEndVal ? (Math.round((new Date(vacEndVal)-new Date(vacStartVal))/86400000)+1) : 0}`,
+            fResort: t('formula_resort')
         }
     });
 
@@ -910,7 +1075,7 @@ function updateDisplay(data) {
             ${renderRow(t('row_road'), data.code002, '002', t('formula_road_calc'))}
             ${renderRow(t('row_shift'), data.shiftAllowance, '062', `${t('formula_days')} × 650`)}
             ${renderRow(t('row_med_add'), data.medAdd, '293', t('formula_fix'))}
-            ${data.code030 > 0 ? renderRow(t('row_joint'), data.code030, '030', `${t('formula_course_hours')} × 30%`) : ''}
+            ${data.code030 > 0 ? renderRow(t('row_joint'), data.code030, '030', `${data.formulas.f030} × 30%`) : ''}
             ${data.codeDriving > 0 ? renderRow(t('row_driving'), data.codeDriving, '031', data.formulas.fDriving) : ''}
             ${data.code010 > 0 ? renderRow(t('row_night'), data.code010, '010', data.formulas.f010) : ''}
             ${data.codeDiscretePay > 0 ? renderRow(t('row_discrete'), data.codeDiscretePay, '062', `${t('formula_trips')} × 650`) : ''}
@@ -920,6 +1085,9 @@ function updateDisplay(data) {
             ${data.code290 > 0 ? renderRow(t('row_med_exam'), data.code290, '290', data.formulas.f290) : ''}
             ${data.otherGross > 0 ? renderRow(t('label_other_gross'), data.otherGross, 'Misc', t('formula_manual')) : ''}
             ${data.annualBonus > 0 ? renderRow(`${t('summary_festive')} (2025)`, data.annualBonus, '300', `17.5% ${t('row_bonus_base_hint')}`) : ''}
+            ${data.code_sick > 0 ? renderRow(t('row_sick'), data.code_sick, '211', data.formulas.fSick) : ''}
+            ${data.code_vacation_pay > 0 ? renderRow(t('row_vacation_pay'), data.code_vacation_pay, '200', data.formulas.fVacation) : ''}
+            ${data.code_resort > 0 ? renderRow(t('row_resort'), data.code_resort, '220', data.formulas.fResort) : ''}
             ${renderRow(t('row_total_to_issue'), data.totalGrossCalculated, '399', '')}
         `;
     }
@@ -1169,6 +1337,31 @@ function updateDashboardBonus() {
             }
         });
     }
+}
+
+function estimateAvgDailyWage() {
+    const schedule = getActiveScheduleData();
+    if (!schedule) return 0;
+    const shift = currentState.selectedShift || 'A';
+    const salary = currentState.salary || 0;
+    if (salary <= 0) return 0;
+
+    let totalGross = 0;
+    let totalWorkedDays = 0;
+
+    for (let i = 0; i < 12; i++) {
+        const monthData = schedule.data[i];
+        if (!monthData) continue;
+        const shiftData = monthData[shift] || monthData['A'];
+        if (!shiftData) continue;
+
+        const monthResult = calculateSpecificMonthNet(i, salary, true);
+        totalGross += monthResult.gross || 0;
+        totalWorkedDays += (shiftData.w || 0) / 11; // 11ч — средняя длина рабочего дня по вахте
+    }
+
+    if (totalWorkedDays === 0) return 0;
+    return totalGross / totalWorkedDays;
 }
 
 function calculateSpecificMonthNet(monthIdx, salary, returnFull = false) {
