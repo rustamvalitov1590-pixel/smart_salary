@@ -2893,3 +2893,316 @@ footer {
     border-radius: 6px !important;
 }
 
+
+/* =====================================================
+   DESKTOP TOPBAR UTILITIES & INTERACTIVE MONTH CALENDAR
+   ===================================================== */
+.topbar-caret {
+    font-size: 11px;
+    opacity: 0.6;
+}
+
+.topbar-utility-btn,
+.topbar-donate-btn {
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    white-space: nowrap;
+}
+
+.topbar-utility-btn {
+    background: var(--bg-surface);
+    color: var(--ink-secondary);
+    border: 1px solid var(--border-strong);
+}
+
+.topbar-utility-btn:hover {
+    background: var(--bg-subtle);
+    color: var(--ink-primary);
+}
+
+.topbar-donate-btn {
+    background: var(--emerald-soft);
+    color: var(--emerald);
+    border: 1px solid rgba(5, 150, 105, 0.25);
+}
+
+.topbar-donate-btn:hover {
+    background: rgba(5, 150, 105, 0.16);
+}
+
+.topbar-lang {
+    padding: 3px;
+}
+
+.mobile-cal-pill {
+    border: none;
+    cursor: pointer;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    transition: var(--transition);
+}
+
+.mobile-cal-pill:active {
+    transform: scale(0.95);
+}
+
+/* Month-Year Calendar Trigger Button inside Calculator */
+.month-picker-trigger {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 13px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    transition: var(--transition);
+    text-align: left;
+}
+
+.month-picker-trigger:hover {
+    border-color: var(--accent);
+    background: #fcfcff;
+}
+
+.month-picker-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.month-picker-icon {
+    width: 17px;
+    height: 17px;
+    color: var(--accent);
+    flex-shrink: 0;
+}
+
+.today-tag {
+    display: inline-flex;
+    align-items: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--emerald);
+    background: var(--emerald-soft);
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.month-picker-caret {
+    font-size: 12px;
+    color: var(--ink-muted);
+    flex-shrink: 0;
+}
+
+/* Interactive Month-Year Calendar Modal */
+.calendar-modal-card {
+    position: relative;
+    background: var(--bg-surface);
+    border-radius: var(--radius-xl);
+    padding: 20px;
+    max-width: 400px;
+    width: 100%;
+    box-shadow: var(--shadow-pop);
+    border: 1px solid var(--border);
+}
+
+.calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.calendar-year-nav,
+.inline-year-stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.cal-nav-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-subtle);
+    color: var(--ink-primary);
+    font-size: 18px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.cal-nav-btn.sm {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+.cal-nav-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.calendar-year-label {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--ink-primary);
+    min-width: 56px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.calendar-header-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.cal-today-btn {
+    padding: 6px 11px;
+    border-radius: 9px;
+    border: 1px solid rgba(5, 150, 105, 0.25);
+    background: var(--emerald-soft);
+    color: var(--emerald);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.cal-today-btn:hover {
+    background: rgba(5, 150, 105, 0.16);
+}
+
+.cal-close-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: var(--bg-muted);
+    color: var(--ink-secondary);
+    cursor: pointer;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cal-close-btn:hover {
+    background: #e2e8f0;
+    color: var(--ink-primary);
+}
+
+.calendar-year-meta {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 11px;
+    text-align: center;
+    margin-bottom: 14px;
+    font-variant-numeric: tabular-nums;
+}
+
+.calendar-months-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.cal-month-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 12px 6px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--ink-primary);
+    font-family: inherit;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.cal-month-tile:hover {
+    border-color: var(--accent);
+    background: #f5f5ff;
+}
+
+.cal-month-name {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.cal-month-norm {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.cal-month-tile.today {
+    border-color: rgba(16, 185, 129, 0.45);
+    background: rgba(16, 185, 129, 0.06);
+}
+
+.cal-today-dot {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--emerald-bright);
+}
+
+.cal-month-tile.selected {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+    box-shadow: 0 6px 16px -6px rgba(79, 70, 229, 0.55);
+}
+
+.cal-month-tile.selected .cal-month-norm {
+    color: rgba(255, 255, 255, 0.82);
+}
+
+.cal-month-tile.selected .cal-today-dot {
+    background: #34d399;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+
+@media (max-width: 1220px) and (min-width: 1024px) {
+    .desktop-topbar {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+}

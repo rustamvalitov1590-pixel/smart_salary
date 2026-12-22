@@ -1,18 +1,94 @@
-// Tabys 2027 — Universal Kazakhstan Payroll, Annual Planner, Goals & Budget Engine
+// Tabys — Universal Kazakhstan Payroll, Annual Planner, Goals & Budget Engine
 
-const CALC_YEAR = 2027;
+const YEAR_CONFIGS = {
+    2026: {
+        mrp: 4325,
+        mzp: 85000,
+        avgWorkDays: 20.58,
+        avgWorkHours: 164.67,
+        avgCalDays: 29.42,
+        norms: [152, 160, 152, 176, 152, 168, 176, 160, 176, 168, 168, 168], // 247 дн. = 1 976 ч
+        stateHolidays: [
+            '2026-01-01', '2026-01-02',
+            '2026-03-08', '2026-03-21', '2026-03-22', '2026-03-23',
+            '2026-05-01', '2026-05-07', '2026-05-09',
+            '2026-07-06', '2026-08-30', '2026-10-25', '2026-12-16'
+        ],
+        nonWorkingWeekdays: [
+            '2026-01-01', '2026-01-02', '2026-01-07',
+            '2026-03-09', '2026-03-23', '2026-03-24', '2026-03-25',
+            '2026-05-01', '2026-05-07', '2026-05-11', '2026-05-27',
+            '2026-07-06', '2026-08-31', '2026-10-26', '2026-12-16'
+        ]
+    },
+    2027: {
+        mrp: 4693,
+        mzp: 110000,
+        avgWorkDays: 20.58,
+        avgWorkHours: 164.67,
+        avgCalDays: 29.33,
+        norms: [144, 160, 144, 176, 144, 176, 168, 176, 176, 160, 176, 176], // 247 дн. = 1 976 ч
+        stateHolidays: [
+            '2027-01-01', '2027-01-02',
+            '2027-03-08', '2027-03-15', '2027-03-21', '2027-03-22', '2027-03-23',
+            '2027-05-01', '2027-05-07', '2027-05-09',
+            '2027-07-06', '2027-10-25', '2027-12-16'
+        ],
+        nonWorkingWeekdays: [
+            '2027-01-01', '2027-01-04', '2027-01-07',
+            '2027-03-08', '2027-03-15', '2027-03-22', '2027-03-23', '2027-03-24',
+            '2027-05-03', '2027-05-07', '2027-05-10',
+            '2027-07-06', '2027-10-25', '2027-12-16'
+        ]
+    }
+};
+
+function getYearConfig(year) {
+    if (YEAR_CONFIGS[year]) return YEAR_CONFIGS[year];
+    // Dynamic 5-day KZ calendar fallback for any other year (e.g. 2025, 2028+)
+    const base = year < 2027 ? YEAR_CONFIGS[2026] : YEAR_CONFIGS[2027];
+    const fixedMd = ['01-01', '01-02', '01-07', '03-08', '03-21', '03-22', '03-23', '05-01', '05-07', '05-09', '07-06', '08-30', '10-25', '12-16'];
+    const stateSet = new Set(fixedMd.filter(md => md !== '01-07').map(md => `${year}-${md}`));
+    const nonWorkSet = new Set(fixedMd.map(md => `${year}-${md}`));
+    const norms = [];
+    let totalDays = 0;
+    for (let m = 0; m < 12; m++) {
+        let wd = 0;
+        const dim = new Date(year, m + 1, 0).getDate();
+        for (let d = 1; d <= dim; d++) {
+            const dt = new Date(year, m, d);
+            const dow = dt.getDay();
+            const iso = `${year}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            if (dow !== 0 && dow !== 6 && !nonWorkSet.has(iso)) wd++;
+        }
+        totalDays += wd;
+        norms.push(wd * 8);
+    }
+    return {
+        mrp: base.mrp,
+        mzp: base.mzp,
+        avgWorkDays: +(totalDays / 12).toFixed(2),
+        avgWorkHours: +((totalDays * 8) / 12).toFixed(2),
+        avgCalDays: 29.33,
+        norms,
+        stateHolidays: [...stateSet],
+        nonWorkingWeekdays: [...nonWorkSet]
+    };
+}
+
+let CALC_YEAR = 2027;
 
 const CONFIG = {
     YEAR: CALC_YEAR,
-    MRP_2027: 4693,                 // МРП РК на 2027 год
-    MZP_2027: 110000,               // МЗП РК на 2027 год
-    TAX_DEDUCTION_2027: 30 * 4693,  // Базовый вычет 30 МРП = 140 790 ₸
-    OPV_MAX_MZP: 50,                // Предел ОПВ: 50 МЗП (5 500 000 ₸)
-    VOSMS_MAX_MZP: 20,              // Предел ВОСМС: 20 МЗП (2 200 000 ₸)
-    SICK_LEAVE_MAX_MRP: 25,         // Предел больничного (ст. 133 ТК РК): 25 МРП (117 325 ₸)
-    AVG_WORK_DAYS_2027: 20.58,      // 247 раб. дней / 12 мес (5-дневка, ст. 84 ТК РК)
-    AVG_WORK_HOURS_2027: 164.67,    // 1 976 раб. часов / 12 мес (40-часовая неделя)
-    AVG_CAL_DAYS_2027: 29.33        // Среднемесячное кол-во кал. дней без праздников (РК 2027)
+    MRP_2027: 4693,
+    MZP_2027: 110000,
+    TAX_DEDUCTION_2027: 30 * 4693,
+    OPV_MAX_MZP: 50,
+    VOSMS_MAX_MZP: 20,
+    SICK_LEAVE_MAX_MRP: 25,
+    AVG_WORK_DAYS_2027: 20.58,
+    AVG_WORK_HOURS_2027: 164.67,
+    AVG_CAL_DAYS_2027: 29.33
 };
 
 const DEFAULT_RATES = {
@@ -27,28 +103,25 @@ const DEFAULT_RATES = {
     overtimeMult: 1.5
 };
 
-// Официальный баланс рабочего времени РК на 2027 год (5-дневка, 40 ч/нед, итого 247 дн. = 1 976 ч)
-const NORMS_2027 = [144, 160, 144, 176, 144, 176, 168, 176, 176, 160, 176, 176];
+let NORMS_2027 = [...YEAR_CONFIGS[2027].norms];
+let STATE_HOLIDAYS_2027 = new Set(YEAR_CONFIGS[2027].stateHolidays);
+let NON_WORKING_WEEKDAYS_2027 = new Set(YEAR_CONFIGS[2027].nonWorkingWeekdays);
 
-// Национальные и государственные праздники РК 2027 (не включаются в дни отпуска по ст. 90 ТК РК)
-const STATE_HOLIDAYS_2027 = new Set([
-    '2027-01-01', '2027-01-02',
-    '2027-03-08', '2027-03-15', '2027-03-21', '2027-03-22', '2027-03-23',
-    '2027-05-01', '2027-05-07', '2027-05-09',
-    '2027-07-06',
-    '2027-10-25',
-    '2027-12-16'
-]);
-
-// Все нерабочие будние дни 2027 (праздники + переносы + 7 янв Рождество; Курбан-айт 16 мая вс не переносится)
-const NON_WORKING_WEEKDAYS_2027 = new Set([
-    '2027-01-01', '2027-01-04', '2027-01-07',
-    '2027-03-08', '2027-03-15', '2027-03-22', '2027-03-23', '2027-03-24',
-    '2027-05-03', '2027-05-07', '2027-05-10',
-    '2027-07-06',
-    '2027-10-25',
-    '2027-12-16'
-]);
+function applyYearConfig(year) {
+    const cfg = getYearConfig(year);
+    CALC_YEAR = year;
+    CONFIG.YEAR = year;
+    CONFIG.MRP_2027 = cfg.mrp;
+    CONFIG.MZP_2027 = cfg.mzp;
+    CONFIG.TAX_DEDUCTION_2027 = 30 * cfg.mrp;
+    CONFIG.AVG_WORK_DAYS_2027 = cfg.avgWorkDays;
+    CONFIG.AVG_WORK_HOURS_2027 = cfg.avgWorkHours;
+    CONFIG.AVG_CAL_DAYS_2027 = cfg.avgCalDays;
+    DEFAULT_RATES.taxDeductionAmount = CONFIG.TAX_DEDUCTION_2027;
+    NORMS_2027 = [...cfg.norms];
+    STATE_HOLIDAYS_2027 = new Set(cfg.stateHolidays);
+    NON_WORKING_WEEKDAYS_2027 = new Set(cfg.nonWorkingWeekdays);
+}
 
 const TRANSLATIONS = {
     ru: {
@@ -91,7 +164,7 @@ const TRANSLATIONS = {
         mode_shift_hint: "Вахтовый режим: суммированный учёт, часы в пути, суточные и отпускные по Правилам №908.",
         card_main_params: "Основные параметры",
         label_salary: "Оклад (Gross, ₸)",
-        label_month: "Месяц 2027",
+        label_month: "Месяц и год",
         label_bonus_percent: "Премия (%)",
         label_other_gross: "Разовое начисление (Gross, ₸)",
         label_rates_settings: "Настройки налогов и коэффициентов (2027)",
@@ -209,13 +282,13 @@ const TRANSLATIONS = {
         btn_copied: "✓ Скопировано!",
         card_gross: "Начисления",
         card_taxes_alimony: "Налоги и удержания",
-        dash_projection: "Прогноз дохода (2027)",
+        dash_projection: "Прогноз дохода",
         dash_net_12: "Чистыми за 12 месяцев",
         dash_avg_month_label: "Средний доход / мес",
         dash_year_taxes_prefix: "Налоги за год",
         label_expenses_annual: "Расходы (Год)",
         label_free_annual: "Свободно за год",
-        dash_chart_title: "Динамика дохода 2027",
+        dash_chart_title: "Динамика дохода",
         btn_open_yearly: "Загрузить год →",
         metric_hour_net: "Стоимость 1 часа (Net)",
         metric_hour_sub: "Чистыми за час работы",
@@ -226,7 +299,7 @@ const TRANSLATIONS = {
         alloc_taxes: "Налоги и удерж.",
         alloc_expenses: "Расходы",
         alloc_free: "Остаётся тебе",
-        yearly_upload_title: "Загрузка годового плана часов (2027)",
+        yearly_upload_title: "Загрузка годового плана часов",
         yearly_upload_desc: "Загрузите рабочий график в PDF, Excel (.xlsx/.xls), CSV, JSON или фото — Tabys извлечёт часы по месяцам (включая выбор смены, если их несколько) и рассчитает доход за весь год с учётом всех доплат.",
         upload_drop_title: "Нажмите или перетащите файл (PDF / Excel / CSV / Фото)",
         upload_drop_sub: "Поддерживаются цифровые и сканированные PDF, Excel с несколькими сменами и шаблон CSV",
@@ -237,7 +310,11 @@ const TRANSLATIONS = {
         btn_apply_paste: "Применить вставленные данные",
         btn_download_tpl: "⬇ Шаблон CSV",
         btn_export_csv: "⬆ Экспорт часов",
-        btn_fill_norms: "↺ По норме 2027",
+        btn_fill_norms: "↺ По норме года",
+        cal_btn_today: "Текущий месяц",
+        cal_tag_now: "Текущий",
+        cal_mrp_short: "МРП",
+        cal_mzp_short: "МЗП",
         upload_ok: "✓ Загружено месяцев: {count}. Годовой расчёт обновлён!",
         upload_err: "Не удалось прочитать файл. Используйте PDF, Excel, CSV, JSON или вставку из Excel.",
         upload_no_data: "В файле не найдены месячные часы. Попробуйте «↻ Повернуть скан» для сканов или «📋 Вставить из Excel».",
@@ -251,7 +328,7 @@ const TRANSLATIONS = {
         col_road: "В пути",
         col_days: "Дней",
         col_net: "На руки (Net)",
-        yearly_total_label: "Итого за 2027",
+        yearly_total_label: "Итого за",
         month_short_jan: "Янв",
         month_short_jun: "Июн",
         month_short_dec: "Дек",
@@ -400,7 +477,7 @@ const TRANSLATIONS = {
         mode_shift_hint: "Вахталық режим: жиынтық есеп, жолдағы сағаттар, тәуліктік және №908 Қағидалар бойынша демалыс ақысы.",
         card_main_params: "Негізгі параметрлер",
         label_salary: "Жалақы (Gross, ₸)",
-        label_month: "2027 жылдың айы",
+        label_month: "Ай және жыл",
         label_bonus_percent: "Сыйлықақы (%)",
         label_other_gross: "Бір реттік есептеу (Gross, ₸)",
         label_rates_settings: "Салықтар мен коэффициенттер баптауы (2027)",
@@ -518,13 +595,13 @@ const TRANSLATIONS = {
         btn_copied: "✓ Көшірілді!",
         card_gross: "Есептеулер",
         card_taxes_alimony: "Салықтар мен ұстап қалулар",
-        dash_projection: "Табыс болжамы (2027)",
+        dash_projection: "Табыс болжамы",
         dash_net_12: "12 айдағы таза табыс",
         dash_avg_month_label: "Айлық орташа табыс",
         dash_year_taxes_prefix: "Жылдық салықтар",
         label_expenses_annual: "Шығындар (Жыл)",
         label_free_annual: "Жылдық бос қалдық",
-        dash_chart_title: "2027 табыс динамикасы",
+        dash_chart_title: "Табыс динамикасы",
         btn_open_yearly: "Жылды жүктеу →",
         metric_hour_net: "1 сағат құны (Net)",
         metric_hour_sub: "Бір сағат жұмысқа таза",
@@ -535,7 +612,7 @@ const TRANSLATIONS = {
         alloc_taxes: "Салықтар мен ұстап қалу",
         alloc_expenses: "Шығындар",
         alloc_free: "Өзіңізде қалады",
-        yearly_upload_title: "Жылдық сағат жоспарын жүктеу (2027)",
+        yearly_upload_title: "Жылдық сағат жоспарын жүктеу",
         yearly_upload_desc: "Жұмыс кестесін PDF, Excel (.xlsx/.xls), CSV, JSON немесе фото түрінде жүктеңіз — Tabys айлар бойынша сағаттарды (бірнеше ауысым болса таңдаумен) шығарып, бүкіл жылдың табысын есептейді.",
         upload_drop_title: "Файлды таңдаңыз немесе сүйреп әкеліңіз (PDF / Excel / CSV / Фото)",
         upload_drop_sub: "Цифрлық және сканерленген PDF, бірнеше ауысымды Excel және CSV үлгісі қолдау табады",
@@ -546,7 +623,11 @@ const TRANSLATIONS = {
         btn_apply_paste: "Қойылған деректерді қолдану",
         btn_download_tpl: "⬇ CSV үлгісі",
         btn_export_csv: "⬆ Сағаттарды экспорттау",
-        btn_fill_norms: "↺ 2027 нормасы бойынша",
+        btn_fill_norms: "↺ Жыл нормасы бойынша",
+        cal_btn_today: "Ағымдағы ай",
+        cal_tag_now: "Ағымдағы",
+        cal_mrp_short: "АЕК",
+        cal_mzp_short: "ЕТЖ",
         upload_ok: "✓ Жүктелген айлар: {count}. Жылдық есеп жаңартылды!",
         upload_err: "Файлды оқу мүмкін болмады. PDF, Excel, CSV, JSON немесе Excel-ден қоюды пайдаланыңыз.",
         upload_no_data: "Файлдан айлық сағаттар табылмады. Скан үшін «↻ Сканерді бұру» немесе «📋 Excel-ден қою» түймесін байқап көріңіз.",
@@ -560,7 +641,7 @@ const TRANSLATIONS = {
         col_road: "Жолда",
         col_days: "Күн",
         col_net: "Қолға (Net)",
-        yearly_total_label: "2027 жыл қорытындысы",
+        yearly_total_label: "Қорытынды",
         month_short_jan: "Қаң",
         month_short_jun: "Мау",
         month_short_dec: "Жел",
@@ -680,14 +761,32 @@ function safeJsonParse(raw, fallback) {
     }
 }
 
-// Автообновление сохранённых ставок на 2027 год (если стоял дефолт прежнего года 129 750 ₸)
+const NOW_DATE = new Date();
+const REAL_TODAY_YEAR = NOW_DATE.getFullYear();
+const REAL_TODAY_MONTH = NOW_DATE.getMonth();
+
+const initialSelectedYear = parseInt(localStorage.getItem('tabys_selected_year'), 10) || REAL_TODAY_YEAR;
+const storedMonthRaw = localStorage.getItem('tabys_selected_month');
+const initialSelectedMonth = storedMonthRaw !== null && !isNaN(parseInt(storedMonthRaw, 10))
+    ? Math.max(0, Math.min(11, parseInt(storedMonthRaw, 10)))
+    : REAL_TODAY_MONTH;
+
+// Apply statutory KZ parameters for the initial active year
+applyYearConfig(initialSelectedYear, false);
+
 let initialRates = { ...DEFAULT_RATES, ...(safeJsonParse(localStorage.getItem('tabys_rates'), null) || {}) };
-if (localStorage.getItem('tabys_tax_year') !== String(CALC_YEAR)) {
-    if (initialRates.taxDeductionAmount === 129750) {
-        initialRates.taxDeductionAmount = CONFIG.TAX_DEDUCTION_2027;
-    }
-    localStorage.setItem('tabys_tax_year', String(CALC_YEAR));
-    localStorage.setItem('tabys_rates', JSON.stringify(initialRates));
+const knownDefaultDeductions = new Set([129750, 140790]);
+if (knownDefaultDeductions.has(initialRates.taxDeductionAmount)) {
+    initialRates.taxDeductionAmount = CONFIG.TAX_DEDUCTION_2027;
+}
+
+function loadMonthlyInputsForYear(year) {
+    const raw = localStorage.getItem(`tabys_monthly_inputs_${year}`)
+        || (year === 2027 ? localStorage.getItem('tabys_monthly_inputs_2027') : null);
+    const parsed = safeJsonParse(raw, { office: {}, shift: {} });
+    if (!parsed.office) parsed.office = {};
+    if (!parsed.shift) parsed.shift = {};
+    return parsed;
 }
 
 const DEFAULT_SHIFT_SETTINGS = {
@@ -714,23 +813,25 @@ let currentState = {
     customAllowances: safeJsonParse(localStorage.getItem('tabys_custom_allowances'), []),
     customDeductions: safeJsonParse(localStorage.getItem('tabys_custom_deductions'), []),
     goals: safeJsonParse(localStorage.getItem('tabys_goals'), []),
-    monthlyInputs: safeJsonParse(localStorage.getItem('tabys_monthly_inputs_2027'), { office: {}, shift: {} }),
+    monthlyInputs: loadMonthlyInputsForYear(initialSelectedYear),
     expenses: safeJsonParse(
         localStorage.getItem('tabys_expenses') || localStorage.getItem('shiftcalc_expenses'),
         []
     ),
-    selectedMonth: 0,
+    selectedYear: initialSelectedYear,
+    selectedMonth: initialSelectedMonth,
     lastNet: 0,
     lastFreeBalance: 0,
     lastResult: null
 };
 
-if (!currentState.monthlyInputs.office) currentState.monthlyInputs.office = {};
-if (!currentState.monthlyInputs.shift) currentState.monthlyInputs.shift = {};
+let calViewYear = currentState.selectedYear;
 
 function savePersistentState() {
     localStorage.setItem('tabys_lang', currentState.lang);
     localStorage.setItem('tabys_workMode', currentState.workMode);
+    localStorage.setItem('tabys_selected_year', String(currentState.selectedYear));
+    localStorage.setItem('tabys_selected_month', String(currentState.selectedMonth));
     localStorage.setItem('tabys_salary', currentState.salary);
     localStorage.setItem('tabys_bonusPercent', currentState.bonusPercent);
     localStorage.setItem('tabys_joint', currentState.joint);
@@ -742,7 +843,7 @@ function savePersistentState() {
     localStorage.setItem('tabys_custom_allowances', JSON.stringify(currentState.customAllowances));
     localStorage.setItem('tabys_custom_deductions', JSON.stringify(currentState.customDeductions));
     localStorage.setItem('tabys_goals', JSON.stringify(currentState.goals));
-    localStorage.setItem('tabys_monthly_inputs_2027', JSON.stringify(currentState.monthlyInputs));
+    localStorage.setItem(`tabys_monthly_inputs_${currentState.selectedYear}`, JSON.stringify(currentState.monthlyInputs));
 }
 
 function t(key) {
@@ -760,6 +861,7 @@ function changeLanguage(lang) {
     renderAllowanceScheduleDropdown();
     updateWorkModeUI();
     updateShiftSettingsUI();
+    updatePeriodUI();
     renderCustomAllowances(currentState.lastResult ? currentState.lastResult.allowanceAmountMap : {});
     renderCustomDeductions(currentState.lastResult ? currentState.lastResult.deductionAmountMap : {});
     renderExpenses();
@@ -792,12 +894,118 @@ function updateUIStrings() {
 }
 
 function renderMonthDropdown() {
-    const monthSelect = document.getElementById('month');
-    if (!monthSelect) return;
+    const monthEl = document.getElementById('month');
+    if (monthEl) monthEl.value = String(currentState.selectedMonth);
+    updatePeriodUI();
+}
+
+function updatePeriodUI() {
     const months = TRANSLATIONS[currentState.lang].months;
-    monthSelect.innerHTML = months
-        .map((m, i) => `<option value="${i}" ${i === currentState.selectedMonth ? 'selected' : ''}>${m}</option>`)
-        .join('');
+    const monthName = months[currentState.selectedMonth] || '';
+    const isNow = currentState.selectedYear === REAL_TODAY_YEAR && currentState.selectedMonth === REAL_TODAY_MONTH;
+
+    const pickerLabel = document.getElementById('month-picker-label');
+    if (pickerLabel) pickerLabel.textContent = `${monthName} ${currentState.selectedYear}`;
+
+    const todayTag = document.getElementById('month-picker-today-tag');
+    if (todayTag) todayTag.style.display = isNow ? 'inline-flex' : 'none';
+
+    document.querySelectorAll('.active-year-text').forEach(el => {
+        el.textContent = String(currentState.selectedYear);
+    });
+
+    const footerMeta = document.getElementById('footer-meta');
+    if (footerMeta) {
+        footerMeta.innerHTML =
+            `<span>${t('cal_mrp_short')} ${CALC_YEAR}</span>: ${CONFIG.MRP_2027.toLocaleString('ru-RU')} ₸ • ` +
+            `<span>${t('cal_mzp_short')} ${CALC_YEAR}</span>: ${CONFIG.MZP_2027.toLocaleString('ru-RU')} ₸ • ` +
+            `<span>${t('footer_deduction')}</span>: ${CONFIG.TAX_DEDUCTION_2027.toLocaleString('ru-RU')} ₸`;
+    }
+}
+
+function toggleMonthCalendar(show) {
+    const overlay = document.getElementById('month-calendar-overlay');
+    if (!overlay) return;
+    if (show) {
+        calViewYear = currentState.selectedYear;
+        renderMonthCalendar();
+        overlay.classList.add('open');
+    } else {
+        overlay.classList.remove('open');
+    }
+}
+
+function shiftCalendarViewYear(delta) {
+    calViewYear = Math.max(2024, Math.min(2032, calViewYear + delta));
+    renderMonthCalendar();
+}
+
+function renderMonthCalendar() {
+    const yearEl = document.getElementById('cal-view-year');
+    const metaEl = document.getElementById('cal-year-meta');
+    const grid = document.getElementById('cal-months-grid');
+    if (!grid) return;
+
+    const cfg = getYearConfig(calViewYear);
+    const months = TRANSLATIONS[currentState.lang].months;
+    const hUnit = t('formula_hours_unit');
+    const totalHours = cfg.norms.reduce((a, b) => a + b, 0);
+
+    if (yearEl) yearEl.textContent = String(calViewYear);
+    if (metaEl) {
+        metaEl.textContent = `${t('cal_mrp_short')}: ${cfg.mrp.toLocaleString('ru-RU')} ₸ • ${t('cal_mzp_short')}: ${cfg.mzp.toLocaleString('ru-RU')} ₸ • ${totalHours.toLocaleString('ru-RU')} ${hUnit}`;
+    }
+
+    grid.innerHTML = months.map((name, idx) => {
+        const isSelected = calViewYear === currentState.selectedYear && idx === currentState.selectedMonth;
+        const isToday = calViewYear === REAL_TODAY_YEAR && idx === REAL_TODAY_MONTH;
+        return `
+            <button type="button" class="cal-month-tile ${isSelected ? 'selected' : ''} ${isToday ? 'today' : ''}" onclick="selectCalendarMonth(${calViewYear}, ${idx})">
+                <span class="cal-month-name">${name}</span>
+                <span class="cal-month-norm">${cfg.norms[idx]} ${hUnit}</span>
+                ${isToday ? `<span class="cal-today-dot" title="${t('cal_tag_now')}"></span>` : ''}
+            </button>
+        `;
+    }).join('');
+}
+
+function selectCalendarMonth(year, monthIdx) {
+    const prevYear = currentState.selectedYear;
+    const yearChanged = prevYear !== year;
+
+    if (yearChanged) {
+        // Persist previous year's inputs before switching bucket
+        localStorage.setItem(`tabys_monthly_inputs_${prevYear}`, JSON.stringify(currentState.monthlyInputs));
+        currentState.selectedYear = year;
+        const prevDefaultDeduction = CONFIG.TAX_DEDUCTION_2027;
+        applyYearConfig(year, false);
+        if (currentState.rates.taxDeductionAmount === prevDefaultDeduction || knownDefaultDeductions.has(currentState.rates.taxDeductionAmount)) {
+            currentState.rates.taxDeductionAmount = CONFIG.TAX_DEDUCTION_2027;
+            loadRatesToUI();
+        }
+        currentState.monthlyInputs = loadMonthlyInputsForYear(year);
+    }
+
+    currentState.selectedMonth = Math.max(0, Math.min(11, monthIdx));
+    const monthEl = document.getElementById('month');
+    if (monthEl) monthEl.value = String(currentState.selectedMonth);
+
+    savePersistentState();
+    updatePeriodUI();
+    loadMonthFieldsToUI();
+    renderExpenses();
+    _calculate();
+    renderYearlyTable();
+    toggleMonthCalendar(false);
+}
+
+function selectCurrentMonthNow() {
+    selectCalendarMonth(REAL_TODAY_YEAR, REAL_TODAY_MONTH);
+}
+
+function changeSelectedYear(delta) {
+    const nextYear = Math.max(2024, Math.min(2032, currentState.selectedYear + delta));
+    selectCalendarMonth(nextYear, currentState.selectedMonth);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -2267,16 +2475,18 @@ function updateDisplay(r, budget) {
     animateValue('res-free-balance', budget.freeBalance);
     animateValue('res-total-expenses', budget.totalExpenses);
 
-    // Live desktop sidebar & topbar status sync
+    // Live desktop sidebar, topbar & mobile header status sync
     const months = TRANSLATIONS[currentState.lang].months;
     const monthName = months[r.monthIdx] || '';
     const modeLabel = r.workMode === 'shift' ? t('mode_shift') : t('mode_office');
     const sbNet = document.getElementById('sidebar-net-val');
     if (sbNet) sbNet.textContent = formatCurrency(r.totalNet);
     const sbMeta = document.getElementById('sidebar-meta-label');
-    if (sbMeta) sbMeta.textContent = `${monthName} • ${modeLabel}`;
+    if (sbMeta) sbMeta.textContent = `${monthName} ${CALC_YEAR} • ${modeLabel}`;
     const tbMode = document.getElementById('topbar-mode-text');
     if (tbMode) tbMode.textContent = `${modeLabel} • ${monthName} ${CALC_YEAR}`;
+    const mobPill = document.getElementById('mobile-period-pill');
+    if (mobPill) mobPill.textContent = `${monthName.slice(0, 3)} ${CALC_YEAR} ▾`;
 
     // Стоимость 1 часа и 1 дня на руки (Обзор + Детализация)
     const hourStr = formatCurrency(r.netPerHour);
@@ -2486,6 +2696,7 @@ function jumpToMonth(monthIdx) {
     currentState.selectedMonth = monthIdx;
     const monthEl = document.getElementById('month');
     if (monthEl) monthEl.value = monthIdx;
+    updatePeriodUI();
     loadMonthFieldsToUI();
     renderExpenses();
     _calculate();
@@ -2546,7 +2757,7 @@ function renderYearlyTable() {
     const colSpanMid = isShift ? 4 : 3;
     tfoot.innerHTML = `
         <tr>
-            <td colspan="2" class="yearly-month-cell">${t('yearly_total_label')}</td>
+            <td colspan="2" class="yearly-month-cell">${t('yearly_total_label')} ${CALC_YEAR}</td>
             <td><strong>${Math.round(totalHoursSum * 10) / 10} ${t('formula_hours_unit')}</strong></td>
             <td colspan="${colSpanMid}"></td>
             <td class="yearly-net-cell">${formatCurrency(totalNetSum)}</td>

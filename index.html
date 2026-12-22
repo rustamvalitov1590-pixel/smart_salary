@@ -82,7 +82,7 @@
                     <div class="brand-text-col">
                         <div class="brand-title-row">
                             <span class="brand-name" data-i18n="app_title">Tabys</span>
-                            <span class="brand-pill">2027</span>
+                            <span class="brand-pill active-year-text">2026</span>
                         </div>
                         <span class="brand-tagline" data-i18n="sidebar_tagline">Универсальный расчёт</span>
                     </div>
@@ -115,20 +115,9 @@
             <div class="sidebar-bottom">
                 <!-- Live Mini Net Preview inside Sidebar -->
                 <div class="sidebar-net-card" onclick="openTabByName('details')" role="button" tabindex="0">
-                    <div class="sidebar-net-meta" id="sidebar-meta-label">Январь • Офис</div>
+                    <div class="sidebar-net-meta" id="sidebar-meta-label">Декабрь • Офис</div>
                     <div class="sidebar-net-val" id="sidebar-net-val">0 ₸</div>
                     <div class="sidebar-net-sub" data-i18n="summary_net">Зарплата на руки (Net)</div>
-                </div>
-
-                <div class="sidebar-controls">
-                    <div class="lang-switcher sidebar-lang">
-                        <button type="button" class="lang-btn active" id="lang-ru" data-lang="ru" onclick="changeLanguage('ru')">RU</button>
-                        <button type="button" class="lang-btn" id="lang-kk" data-lang="kk" onclick="changeLanguage('kk')">ҚАЗ</button>
-                    </div>
-                    <div class="sidebar-actions-row">
-                        <button type="button" class="sidebar-icon-btn" onclick="toggleAnnouncementModal(true)" data-i18n="footer_whats_new">✨ Что нового</button>
-                        <button type="button" class="sidebar-donate-btn" onclick="toggleDonateModal(true)" data-i18n="donate_banner_btn">☕ Поддержать</button>
-                    </div>
                 </div>
             </div>
         </aside>
@@ -141,7 +130,7 @@
                     <div class="brand-lockup compact">
                         <div class="brand-mark sm">₸</div>
                         <span class="brand-name sm" data-i18n="app_title">Tabys</span>
-                        <span class="brand-pill">2027</span>
+                        <button type="button" class="brand-pill mobile-cal-pill" onclick="toggleMonthCalendar(true)" id="mobile-period-pill">Дек 2026 ▾</button>
                     </div>
                     <div class="mobile-header-actions">
                         <button type="button" class="mobile-donate-pill" onclick="toggleDonateModal(true)" aria-label="Поддержать">☕</button>
@@ -160,13 +149,20 @@
                     <p class="topbar-subtitle" data-i18n="app_subtitle">Универсальный калькулятор дохода, налогов и финансовых целей</p>
                 </div>
                 <div class="topbar-right">
-                    <button type="button" class="topbar-mode-pill" id="topbar-mode-pill" onclick="openTabByName('calc')">
+                    <button type="button" class="topbar-mode-pill" id="topbar-mode-pill" onclick="toggleMonthCalendar(true)">
                         <span class="mode-dot"></span>
-                        <span id="topbar-mode-text">Офис • Январь 2027</span>
+                        <span id="topbar-mode-text">Офис • Декабрь 2026</span>
+                        <span class="topbar-caret">▾</span>
                     </button>
                     <button type="button" class="btn-accent topbar-payslip-btn" onclick="openTabByName('calc'); document.getElementById('payslip-file-input').click()" data-i18n="btn_upload_payslip">
                         📄 Загрузить листок
                     </button>
+                    <button type="button" class="topbar-utility-btn" onclick="toggleAnnouncementModal(true)" data-i18n="footer_whats_new">✨ Что нового</button>
+                    <button type="button" class="topbar-donate-btn" onclick="toggleDonateModal(true)" data-i18n="donate_banner_btn">☕ Поддержать</button>
+                    <div class="lang-switcher topbar-lang">
+                        <button type="button" class="lang-btn active" id="lang-ru" data-lang="ru" onclick="changeLanguage('ru')">RU</button>
+                        <button type="button" class="lang-btn" id="lang-kk" data-lang="kk" onclick="changeLanguage('kk')">ҚАЗ</button>
+                    </div>
                 </div>
             </header>
 
@@ -175,7 +171,7 @@
                 <div id="tab-dashboard" class="tab-panel" style="display: block;">
                     <section class="dash-bento-grid">
                         <div class="dash-card main dash-span-2">
-                            <div class="dash-label" data-i18n="dash_projection">Прогноз дохода (2027)</div>
+                            <div class="dash-label"><span data-i18n="dash_projection">Прогноз дохода</span> (<span class="active-year-text">2026</span>)</div>
                             <div class="dash-value" id="dash-year-net">0 ₸</div>
                             <div class="dash-sub" id="dash-mode-summary">Офис • Налоги за год: 0 ₸</div>
                         </div>
@@ -243,7 +239,7 @@
 
                         <div class="dash-card chart-mini dash-span-full">
                             <div class="card-header-row">
-                                <div class="card-title" data-i18n="dash_chart_title">Динамика дохода 2027</div>
+                                <div class="card-title"><span data-i18n="dash_chart_title">Динамика дохода</span> (<span class="active-year-text">2026</span>)</div>
                                 <button type="button" class="btn-ghost" onclick="openTabByName('yearly')" data-i18n="btn_open_yearly">Загрузить год →</button>
                             </div>
                             <div class="mini-chart-container" id="yearly-mini-chart"></div>
@@ -297,8 +293,16 @@
                                         <input type="number" id="base-salary" min="0" placeholder="0" oninput="calculate()">
                                     </div>
                                     <div class="field">
-                                        <label data-i18n="label_month">Месяц 2027</label>
-                                        <select id="month" onchange="onMonthChange()"></select>
+                                        <label data-i18n="label_month">Месяц и год</label>
+                                        <input type="hidden" id="month" value="0">
+                                        <button type="button" id="month-picker-btn" class="month-picker-trigger" onclick="toggleMonthCalendar(true)">
+                                            <span class="month-picker-left">
+                                                <svg class="month-picker-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                                <span id="month-picker-label">Декабрь 2026</span>
+                                                <span id="month-picker-today-tag" class="today-tag" style="display:none" data-i18n="cal_tag_now">Текущий</span>
+                                            </span>
+                                            <span class="month-picker-caret">▾</span>
+                                        </button>
                                     </div>
                                 </div>
 
@@ -702,11 +706,18 @@
                     </div>
                 </div>
 
-                <!-- TAB 3: YEARLY PLANNER & UPLOAD (2027) -->
+                <!-- TAB 3: YEARLY PLANNER & UPLOAD -->
                 <div id="tab-yearly" class="tab-panel" style="display: none;">
                     <section class="card">
-                        <div class="card-title" data-i18n="yearly_upload_title">Загрузка годового плана часов (2027)</div>
-                        <div class="field-hint" style="margin-top: -6px; margin-bottom: 14px;" data-i18n="yearly_upload_desc">
+                        <div class="card-header-row" style="margin-bottom: 10px;">
+                            <div class="card-title" style="margin-bottom: 0;"><span data-i18n="yearly_upload_title">Загрузка годового плана часов</span> (<span class="active-year-text">2026</span>)</div>
+                            <div class="inline-year-stepper">
+                                <button type="button" class="cal-nav-btn sm" onclick="changeSelectedYear(-1)" aria-label="Предыдущий год">‹</button>
+                                <span class="active-year-text" style="font-weight:700; font-size:13px; min-width:38px; text-align:center;">2026</span>
+                                <button type="button" class="cal-nav-btn sm" onclick="changeSelectedYear(1)" aria-label="Следующий год">›</button>
+                            </div>
+                        </div>
+                        <div class="field-hint" style="margin-top: -2px; margin-bottom: 14px;" data-i18n="yearly_upload_desc">
                             Загрузите рабочий график в PDF, Excel (.xlsx/.xls), CSV, JSON или фото — Tabys извлечёт часы по месяцам (включая выбор смены, если их несколько) и рассчитает доход за весь год с учётом всех доплат.
                         </div>
 
@@ -736,7 +747,7 @@
                             <button type="button" class="btn-ghost" onclick="toggleYearlyPasteBox()" data-i18n="btn_paste_excel">📋 Вставить из Excel</button>
                             <button type="button" class="btn-ghost" onclick="downloadYearlyTemplateCSV()" data-i18n="btn_download_tpl">⬇ Шаблон CSV</button>
                             <button type="button" class="btn-ghost" onclick="exportYearlyCSV()" data-i18n="btn_export_csv">⬆ Экспорт часов</button>
-                            <button type="button" class="btn-ghost" onclick="fillYearlyWithNorms2027()" data-i18n="btn_fill_norms">↺ По норме 2027</button>
+                            <button type="button" class="btn-ghost" onclick="fillYearlyWithNorms2027()" data-i18n="btn_fill_norms">↺ По норме года</button>
                         </div>
 
                         <div id="yearly-paste-box" class="paste-box" style="display: none;">
@@ -1019,6 +1030,25 @@
             <button type="button" class="btn-add" style="margin-top: 12px;" onclick="applyParsedPayslip()" data-i18n="btn_apply_payslip">
                 Применить в калькулятор
             </button>
+        </div>
+    </div>
+
+    <!-- Интерактивный календарь выбора месяца и года -->
+    <div id="month-calendar-overlay" class="donate-modal-overlay" onclick="toggleMonthCalendar(false)">
+        <div class="calendar-modal-card" onclick="event.stopPropagation()">
+            <div class="calendar-header">
+                <div class="calendar-year-nav">
+                    <button type="button" class="cal-nav-btn" onclick="shiftCalendarViewYear(-1)" aria-label="Предыдущий год">‹</button>
+                    <span class="calendar-year-label" id="cal-view-year">2026</span>
+                    <button type="button" class="cal-nav-btn" onclick="shiftCalendarViewYear(1)" aria-label="Следующий год">›</button>
+                </div>
+                <div class="calendar-header-right">
+                    <button type="button" class="cal-today-btn" onclick="selectCurrentMonthNow()" data-i18n="cal_btn_today">Текущий месяц</button>
+                    <button type="button" class="cal-close-btn" onclick="toggleMonthCalendar(false)" aria-label="Закрыть">✕</button>
+                </div>
+            </div>
+            <div class="calendar-year-meta" id="cal-year-meta">МРП: 4 325 ₸ • МЗП: 85 000 ₸ • 1 976 ч</div>
+            <div class="calendar-months-grid" id="cal-months-grid"></div>
         </div>
     </div>
 
