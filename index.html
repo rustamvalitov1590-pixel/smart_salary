@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>Smart Salary</title>
+    <title>Tabys — Универсальный калькулятор дохода</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
@@ -10,26 +10,54 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <!-- Financial Dashboard Preloader -->
     <div id="preloader">
+        <div class="preloader-grid"></div>
         <div class="preloader-mesh"></div>
-        <div class="preloader-content">
-            <div class="preloader-logo">
-                <div class="logo-inner">
-                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M12 2C6.48 2 2 4.01 2 6.5C2 8.99 6.48 11 12 11C17.52 11 22 8.99 22 6.5C22 4.01 17.52 2 12 2Z" fill="white"/>
-                        <path d="M22 11.5C22 13.99 17.52 16 12 16C6.48 16 2 13.99 2 11.5V9.17C3.59 10.29 7.56 11 12 11C16.44 11 20.41 10.29 22 9.17V11.5Z" fill="white" fill-opacity="0.8"/>
-                        <path d="M22 16.5C22 18.99 17.52 21 12 21C6.48 21 2 18.99 2 16.5V14.17C3.59 15.29 7.56 16 12 16C16.44 11 20.41 15.29 22 14.17V16.5Z" fill="white" fill-opacity="0.6"/>
-                    </svg>
+        <div class="preloader-dash">
+            <div class="preloader-dash-top">
+                <div class="preloader-brand">
+                    <span class="preloader-dot"></span>
+                    <span class="preloader-brand-name">TABYS</span>
+                    <span class="preloader-badge">KZ 2026</span>
+                </div>
+                <div class="preloader-pct" id="preloader-pct">0%</div>
+            </div>
+
+            <div class="preloader-hero-metric">
+                <div class="preloader-metric-label" data-i18n="preloader_net_label">NET INCOME ENGINE</div>
+                <div class="preloader-metric-value" id="preloader-net">0 ₸</div>
+            </div>
+
+            <div class="preloader-kpi-row">
+                <div class="preloader-kpi">
+                    <span class="preloader-kpi-label">GROSS</span>
+                    <span class="preloader-kpi-val" id="preloader-gross">0 ₸</span>
+                </div>
+                <div class="preloader-kpi">
+                    <span class="preloader-kpi-label">TAX</span>
+                    <span class="preloader-kpi-val negative" id="preloader-tax">0 ₸</span>
+                </div>
+                <div class="preloader-kpi">
+                    <span class="preloader-kpi-label">RATE</span>
+                    <span class="preloader-kpi-val accent" id="preloader-rate">0 ₸/h</span>
                 </div>
             </div>
-            <div class="preloader-title" id="preloader-text">
-                <span>S</span><span>m</span><span>a</span><span>r</span><span>t</span>&nbsp;
-                <span>S</span><span>a</span><span>l</span><span>a</span><span>r</span><span>y</span>
+
+            <div class="preloader-sparkline" id="preloader-sparkline">
+                <div class="spark-bar" style="--h: 42%"></div>
+                <div class="spark-bar" style="--h: 64%"></div>
+                <div class="spark-bar" style="--h: 55%"></div>
+                <div class="spark-bar" style="--h: 78%"></div>
+                <div class="spark-bar" style="--h: 70%"></div>
+                <div class="spark-bar" style="--h: 92%"></div>
+                <div class="spark-bar" style="--h: 100%"></div>
             </div>
-            <div class="preloader-subtitle" data-i18n="preloader_subtitle">Финансовые расчеты высокой точности</div>
+
             <div class="preloader-bar">
                 <div class="preloader-progress" id="preloader-progress"></div>
             </div>
+            <div class="preloader-subtitle" data-i18n="preloader_subtitle">Инициализация финансового движка</div>
         </div>
     </div>
 
@@ -44,13 +72,16 @@
     <div class="app-container" id="workspace">
         <header class="gsap-reveal">
             <div class="header-top">
-                <h1 data-i18n="app_title">Smart Salary</h1>
+                <div class="brand-lockup">
+                    <h1 data-i18n="app_title">Tabys</h1>
+                    <span class="brand-pill">2026</span>
+                </div>
                 <div class="lang-switcher">
                     <button class="lang-btn active" id="lang-ru" onclick="changeLanguage('ru')">RU</button>
                     <button class="lang-btn" id="lang-kk" onclick="changeLanguage('kk')">ҚАЗ</button>
                 </div>
             </div>
-            <p class="subtitle" data-i18n="app_subtitle">Универсальный калькулятор зарплаты и личного бюджета</p>
+            <p class="subtitle" data-i18n="app_subtitle">Универсальный калькулятор дохода и личного бюджета</p>
         </header>
 
         <nav class="tabs gsap-reveal">
@@ -88,7 +119,7 @@
                 </div>
 
                 <div class="dash-card chart-mini">
-                    <div class="dash-label" data-i18n="dash_chart_title">Динамика зарплаты</div>
+                    <div class="dash-label" data-i18n="dash_chart_title">Динамика дохода</div>
                     <div class="mini-chart-container" id="yearly-mini-chart">
                         <!-- Bars will be injected here -->
                     </div>
@@ -104,8 +135,8 @@
         <div id="tab-calc" style="display: none;">
             <header class="welcome-section gsap-reveal">
                 <div class="welcome-content">
-                    <h2 data-i18n="welcome_title">Универсальный расчет зарплаты (2026)</h2>
-                    <p data-i18n="welcome_desc">Рассчитайте чистую зарплату на руки для любой компании в Казахстане. Выберите формат работы (офис или вахта), введите оклад и свои часы — система учтет налоги 2026 года и поможет спланировать бюджет.</p>
+                    <h2 data-i18n="welcome_title">Универсальный расчет дохода (2026)</h2>
+                    <p data-i18n="welcome_desc">Гибкий калькулятор для любых условий оплаты: выберите формат работы (офис или вахта), введите оклад, свои часы, настройте ставки налогов и любые удержания без привязки к шаблонам.</p>
                 </div>
             </header>
 
@@ -146,64 +177,116 @@
                     </div>
                 </div>
 
-                <div class="grid-2" style="margin-top: 8px;">
+                <div class="grid-2" style="margin-top: 6px;">
                     <div class="field">
                         <label data-i18n="label_bonus_percent">Премия (%)</label>
                         <input type="number" id="bonus-percent" min="0" step="0.5" placeholder="0" oninput="calculate()">
                     </div>
                     <div class="field">
-                        <label data-i18n="label_alimony">Алименты (удержание)</label>
-                        <select id="alimony-percent" onchange="calculate()">
-                            <option value="0" data-i18n="alimony_none">Нет</option>
-                            <option value="25" data-i18n="alimony_1">25% (1 ребенок)</option>
-                            <option value="33.3" data-i18n="alimony_2">33.3% (2 детей)</option>
-                            <option value="50" data-i18n="alimony_3">50% (3+ детей)</option>
-                        </select>
+                        <label data-i18n="label_other_gross">Прочие начисления (Gross, ₸)</label>
+                        <input type="number" id="input-other-gross" min="0" placeholder="0" oninput="onHoursInput()">
                     </div>
                 </div>
 
-                <div class="additional-options" style="margin-top: 16px;">
+                <div class="additional-options" style="margin-top: 14px;">
+                    <!-- Настраиваемые ставки налогов и коэффициентов -->
                     <label class="checkbox-container">
-                        <input type="checkbox" id="tax-deduction-toggle" checked onchange="calculate()">
+                        <input type="checkbox" id="rates-settings-toggle" onchange="toggleSection('rates-settings-toggle', 'rates-settings-details')">
                         <div class="checkbox-label">
-                            <span class="main-label" data-i18n="label_tax_deduction">Базовый налоговый вычет (30 МРП)</span>
-                            <span class="sub-label" data-i18n="sub_tax_deduction">129 750 ₸ — применяется по основному месту работы</span>
+                            <span class="main-label" data-i18n="label_rates_settings">Настройки налогов и коэффициентов</span>
+                            <span class="sub-label" data-i18n="sub_rates_settings">По умолчанию ставки РК 2026 — можно изменить под любые условия</span>
                         </div>
                     </label>
 
+                    <div id="rates-settings-details" class="expandable-box" style="display: none;">
+                        <div class="grid-3">
+                            <div class="field">
+                                <label data-i18n="label_opv_rate">ОПВ (%)</label>
+                                <input type="number" id="rate-opv" min="0" max="100" step="0.5" value="10" oninput="onRatesInput()">
+                            </div>
+                            <div class="field">
+                                <label data-i18n="label_vosms_rate">ВОСМС (%)</label>
+                                <input type="number" id="rate-vosms" min="0" max="100" step="0.5" value="2" oninput="onRatesInput()">
+                            </div>
+                            <div class="field">
+                                <label data-i18n="label_ipn_rate">ИПН (%)</label>
+                                <input type="number" id="rate-ipn" min="0" max="100" step="0.5" value="10" oninput="onRatesInput()">
+                            </div>
+                        </div>
+
+                        <div class="grid-2">
+                            <div class="field">
+                                <label data-i18n="label_tax_deduction_amount">Налоговый вычет (₸)</label>
+                                <input type="number" id="rate-tax-deduction" min="0" step="250" value="129750" oninput="onRatesInput()">
+                            </div>
+                            <div class="field checkbox-inline-field">
+                                <label class="inline-switch">
+                                    <input type="checkbox" id="tax-deduction-toggle" checked onchange="onRatesInput()">
+                                    <span data-i18n="label_apply_deduction">Применять вычет</span>
+                                </label>
+                                <label class="inline-switch">
+                                    <input type="checkbox" id="apply-caps-toggle" checked onchange="onRatesInput()">
+                                    <span data-i18n="label_apply_caps">Лимиты ОПВ/ВОСМС (50/20 МЗП)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="subsection-divider compact" data-i18n="rates_multipliers_title">Коэффициенты оплаты часов</div>
+                        <div class="grid-3">
+                            <div class="field">
+                                <label data-i18n="label_holiday_mult">Праздн. (×)</label>
+                                <input type="number" id="rate-holiday-mult" min="1" max="5" step="0.1" value="1.5" oninput="onRatesInput()">
+                            </div>
+                            <div class="field">
+                                <label data-i18n="label_night_pct">Ночные (+%)</label>
+                                <input type="number" id="rate-night-pct" min="0" max="200" step="5" value="50" oninput="onRatesInput()">
+                            </div>
+                            <div class="field">
+                                <label data-i18n="label_overtime_mult">Сверхур. (×)</label>
+                                <input type="number" id="rate-overtime-mult" min="1" max="5" step="0.1" value="1.5" oninput="onRatesInput()">
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn-secondary-sm" onclick="resetRatesToDefault()" data-i18n="btn_reset_rates">
+                            Сбросить по умолчанию (РК 2026)
+                        </button>
+                    </div>
+
+                    <!-- Дополнительная надбавка (%) -->
                     <label class="checkbox-container">
                         <input type="checkbox" id="joint-role" onchange="toggleSection('joint-role', 'joint-details')">
                         <div class="checkbox-label">
-                            <span class="main-label" data-i18n="label_joint">Доплата за совмещение</span>
-                            <span class="sub-label" data-i18n="sub_joint">Настраиваемый процент от оклада</span>
+                            <span class="main-label" data-i18n="label_joint">Дополнительная надбавка (%)</span>
+                            <span class="sub-label" data-i18n="sub_joint">Процентная доплата к окладу за весь месяц или период</span>
                         </div>
                     </label>
 
                     <div id="joint-details" class="expandable-box" style="display: none;">
                         <div class="field">
-                            <label data-i18n="label_joint_percent">Процент доплаты (%)</label>
+                            <label data-i18n="label_joint_percent">Процент надбавки (%)</label>
                             <input type="number" id="joint-percent" min="0" step="1" value="30" placeholder="30" oninput="calculate()">
                         </div>
                         <div class="grid-2">
                             <div class="field">
-                                <label data-i18n="label_joint_period">Совмещение с</label>
+                                <label data-i18n="label_joint_period">Период с</label>
                                 <input type="date" id="joint-start" onchange="calculate()">
                             </div>
                             <div class="field">
-                                <label data-i18n="label_joint_period_end">Совмещение по</label>
+                                <label data-i18n="label_joint_period_end">Период по</label>
                                 <input type="date" id="joint-end" onchange="calculate()">
                             </div>
                         </div>
                         <div class="field-hint" data-i18n="joint_period_hint">
-                            * Необязательно. Если даты не указаны — доплата считается за весь месяц
+                            * Необязательно. Если даты не указаны — надбавка считается за весь месяц
                         </div>
                     </div>
 
+                    <!-- Отпускные -->
                     <label class="checkbox-container">
                         <input type="checkbox" id="vacation-toggle" onchange="toggleSection('vacation-toggle', 'vacation-details')">
                         <div class="checkbox-label">
                             <span class="main-label" data-i18n="label_vacation">Отпускные</span>
-                            <span class="sub-label" data-i18n="sub_vacation">Расчет отпускных в месяце начала отпуска</span>
+                            <span class="sub-label" data-i18n="sub_vacation">Расчет в месяце начала отпуска</span>
                         </div>
                     </label>
 
@@ -224,7 +307,7 @@
                                 <input type="number" id="avg-daily-wage" min="0" placeholder="0" oninput="calculate()">
                             </div>
                             <div class="field">
-                                <label data-i18n="label_resort_allowance">Пособие на оздоровление (₸)</label>
+                                <label data-i18n="label_resort_allowance">Доп. выплата к отпуску (₸)</label>
                                 <input type="number" id="resort-allowance" min="0" placeholder="0" oninput="calculate()">
                             </div>
                         </div>
@@ -233,11 +316,12 @@
                         </div>
                     </div>
 
+                    <!-- Больничный -->
                     <label class="checkbox-container">
                         <input type="checkbox" id="sick-leave-toggle" onchange="toggleSection('sick-leave-toggle', 'sick-details')">
                         <div class="checkbox-label">
                             <span class="main-label" data-i18n="label_sick">Больничный</span>
-                            <span class="sub-label" data-i18n="sub_sick">Пособие по временной нетрудоспособности (ТК РК)</span>
+                            <span class="sub-label" data-i18n="sub_sick">Пособие по временной нетрудоспособности</span>
                         </div>
                     </label>
 
@@ -256,18 +340,10 @@
                             <label data-i18n="label_sick_custom">Сумма пособия (₸, необязательно)</label>
                             <input type="number" id="sick-custom-amount" min="0" placeholder="0" oninput="calculate()">
                             <div class="field-hint" data-i18n="sick_custom_hint">
-                                Если не указывать — рассчитывается по закону РК (предел 25 МРП = 108 125 ₸/мес)
+                                Если не указывать — рассчитывается автоматически (предел 25 МРП = 108 125 ₸/мес)
                             </div>
                         </div>
                     </div>
-
-                    <label class="checkbox-container">
-                        <input type="checkbox" id="union-fee-toggle" onchange="handleUnionToggle()">
-                        <div class="checkbox-label">
-                            <span class="main-label" data-i18n="label_union">Профсоюзный взнос (1%)</span>
-                            <span class="sub-label" data-i18n="sub_union">Удержание 1% от начисленного дохода (если вы состоите в профсоюзе)</span>
-                        </div>
-                    </label>
                 </div>
             </section>
 
@@ -323,27 +399,49 @@
                         <input type="number" id="input-shift-rate" min="0" step="50" placeholder="0" oninput="onHoursInput()">
                     </div>
                 </div>
+            </section>
 
-                <div class="subsection-divider" data-i18n="extra_amounts_title">Дополнительные суммы</div>
-                <div class="grid-2">
-                    <div class="field">
-                        <label data-i18n="label_other_gross">Прочие начисления (Gross, ₸)</label>
-                        <input type="number" id="input-other-gross" min="0" placeholder="0" oninput="onHoursInput()">
-                    </div>
-                    <div class="field">
-                        <label data-i18n="label_other_deduct">Прочие удержания (Net, ₸)</label>
-                        <input type="number" id="input-other-deduct" min="0" placeholder="0" oninput="onHoursInput()">
-                    </div>
+            <!-- Универсальные обезличенные удержания -->
+            <section class="card gsap-reveal" id="deductions-card">
+                <div class="card-title" data-i18n="card_custom_deductions">Дополнительные удержания</div>
+                <div class="field-hint" style="margin-top: -4px; margin-bottom: 12px;" data-i18n="deductions_hint">
+                    Добавьте любые удержания без привязки к категориям: фиксированной суммой или процентом от Gross / Net.
                 </div>
+
+                <div class="deduction-form">
+                    <div class="field">
+                        <label data-i18n="label_deduct_name">Название (необязательно)</label>
+                        <input type="text" id="deduct-name" data-i18n-placeholder="placeholder_deduct_name" placeholder="Напр. Удержание 1">
+                    </div>
+                    <div class="grid-2">
+                        <div class="field">
+                            <label data-i18n="label_deduct_type">Способ расчета</label>
+                            <select id="deduct-type">
+                                <option value="fixed" data-i18n="deduct_type_fixed">Фикс. сумма (₸)</option>
+                                <option value="percent_gross" data-i18n="deduct_type_pct_gross">% от Gross (до налогов)</option>
+                                <option value="percent_net" data-i18n="deduct_type_pct_net">% от Net (после налогов)</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label data-i18n="label_deduct_value">Значение (₸ или %)</label>
+                            <input type="number" id="deduct-value" min="0" step="0.1" placeholder="0">
+                        </div>
+                    </div>
+                    <button type="button" class="btn-secondary-full" onclick="addCustomDeduction()" data-i18n="btn_add_deduction">
+                        + Добавить удержание
+                    </button>
+                </div>
+
+                <div id="custom-deductions-list" class="custom-deductions-list"></div>
             </section>
 
             <section class="summary gsap-reveal">
-                <div class="summary-label" data-i18n="summary_net">Зарплата (Net)</div>
+                <div class="summary-label" data-i18n="summary_net">Зарплата на руки (Net)</div>
                 <div class="summary-value" id="res-net">0 ₸</div>
 
                 <div class="summary-sub" style="margin-top: 15px;">
                     <div class="sub-item">
-                        <span class="summary-label" data-i18n="summary_gross">Всего начислено</span>
+                        <span class="summary-label" data-i18n="summary_gross">Всего начислено (Gross)</span>
                         <span class="sub-val" id="res-gross">0 ₸</span>
                     </div>
                     <div class="sub-item" style="text-align: right">
@@ -408,11 +506,11 @@
                         <select id="exp-category">
                             <option value="credits" data-i18n="cat_credits">Кредиты</option>
                             <option value="utilities" data-i18n="cat_utilities">Комуслуги</option>
-                            <option value="education" data-i18n="cat_education">Обучение детей</option>
+                            <option value="education" data-i18n="cat_education">Обучение</option>
                             <option value="shopping" data-i18n="cat_shopping">Шопинг</option>
                             <option value="entertainment" data-i18n="cat_entertainment">Развлечения</option>
                             <option value="events" data-i18n="cat_events">Мероприятия</option>
-                            <option value="food" data-i18n="cat_food">Продукты питания</option>
+                            <option value="food" data-i18n="cat_food">Продукты</option>
                             <option value="other" selected data-i18n="cat_other">Прочее</option>
                         </select>
                     </div>
@@ -449,7 +547,7 @@
             </section>
 
             <section class="budget-summary">
-                <div class="summary-label" data-i18n="label_free_balance">Свободный остаток (ЗП - Расходы)</div>
+                <div class="summary-label" data-i18n="label_free_balance">Свободный остаток (Доход - Расходы)</div>
                 <div class="budget-free" id="res-free-balance">0 ₸</div>
                 <div class="sub-item" style="opacity: 0.7; margin-top: 10px;">
                     <span data-i18n="label_total_expenses">Общая сумма расходов:</span>
@@ -463,15 +561,61 @@
         </div>
 
         <footer>
-            <div class="config-meta gsap-reveal">
+            <div class="config-meta gsap-reveal" id="footer-meta">
                 <span data-i18n="footer_mrp">МРП 2026</span>: 4 325 ₸ •
                 <span data-i18n="footer_mzp">МЗП 2026</span>: 85 000 ₸ •
                 <span data-i18n="footer_deduction">Вычет (30 МРП)</span>: 129 750 ₸
             </div>
             <div class="footer-donate">
+                <button type="button" class="footer-info-btn" onclick="toggleAnnouncementModal(true)" data-i18n="footer_whats_new">✨ Что нового</button>
                 <button type="button" class="footer-donate-btn" onclick="toggleDonateModal(true)" data-i18n="donate_title">Угостить разработчика чаем ☕</button>
             </div>
         </footer>
+    </div>
+
+    <!-- Анонс обновления для пользователей -->
+    <div id="announcement-modal-overlay" class="donate-modal-overlay" onclick="dismissAnnouncementModal()">
+        <div class="announcement-modal-card" onclick="event.stopPropagation()">
+            <button class="donate-modal-close" onclick="dismissAnnouncementModal()" aria-label="Закрыть">✕</button>
+            <div class="announcement-badge" data-i18n="announce_badge">ОБНОВЛЕНИЕ • TABYS</div>
+            <h2 class="announcement-title" data-i18n="announce_title">Добро пожаловать в обновлённый Tabys!</h2>
+            <p class="announcement-lead" data-i18n="announce_lead">
+                Калькулятор перешёл на новое имя и стал полностью универсальным — теперь он подходит для любых компаний и форматов работы.
+            </p>
+            <ul class="announcement-list">
+                <li>
+                    <span class="announce-icon">🏢</span>
+                    <div>
+                        <strong data-i18n="announce_item1_title">Выбор формата: Офис или Вахта</strong>
+                        <span data-i18n="announce_item1_desc">Переключайте режим в один клик — для вахты открываются часы в пути, дни и суточные.</span>
+                    </div>
+                </li>
+                <li>
+                    <span class="announce-icon">⏱️</span>
+                    <div>
+                        <strong data-i18n="announce_item2_title">Свободный ввод часов</strong>
+                        <span data-i18n="announce_item2_desc">Вместо жёстких шаблонов вы сами вводите свои часы за каждый месяц, а норма РК 2026 подставляется автоматически.</span>
+                    </div>
+                </li>
+                <li>
+                    <span class="announce-icon">⚙️</span>
+                    <div>
+                        <strong data-i18n="announce_item3_title">Универсальные удержания и налоги</strong>
+                        <span data-i18n="announce_item3_desc">Добавляйте любые удержания (фикс, % от Gross или Net) и при необходимости меняйте ставки налогов и коэффициенты.</span>
+                    </div>
+                </li>
+                <li>
+                    <span class="announce-icon">💾</span>
+                    <div>
+                        <strong data-i18n="announce_item4_title">Ваши расходы сохранены</strong>
+                        <span data-i18n="announce_item4_desc">Ранее добавленные расходы и кредиты автоматически перенесены в обновлённую версию.</span>
+                    </div>
+                </li>
+            </ul>
+            <button type="button" class="btn-add announcement-cta" onclick="dismissAnnouncementModal()" data-i18n="announce_cta">
+                Понятно, начать работу
+            </button>
+        </div>
     </div>
 
     <div id="donate-modal-overlay" class="donate-modal-overlay" onclick="toggleDonateModal(false)">

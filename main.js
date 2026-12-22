@@ -1,17 +1,24 @@
-// Smart Salary 2026 — Universal Kazakhstan Payroll & Budget Engine
+// Tabys 2026 — Universal Income, Tax & Personal Budget Engine
+
+const DEFAULT_RATES = {
+    opvRate: 10,                // ОПВ (%)
+    vosmsRate: 2,               // ВОСМС (%)
+    ipnRate: 10,                // ИПН (%)
+    taxDeductionAmount: 129750, // Базовый вычет 30 МРП (2026)
+    applyDeduction: true,
+    applyCaps: true,            // Лимиты РК: ОПВ 50 МЗП, ВОСМС 20 МЗП
+    holidayMult: 1.5,           // Коэффициент праздничных / выходных (×)
+    nightPct: 50,               // Доплата за ночные (+%)
+    overtimeMult: 1.5           // Коэффициент сверхурочных (×)
+};
 
 const CONFIG = {
     MRP_2026: 4325,
     MZP_2026: 85000,
-    TAX_DEDUCTION: 30 * 4325,       // Базовый вычет 30 МРП = 129 750 ₸
-    OPV_RATE: 0.10,                 // ОПВ 10%
-    OPV_MAX_MZP: 50,                // Предел дохода для ОПВ: 50 МЗП
-    VOSMS_RATE: 0.02,               // ВОСМС 2%
-    VOSMS_MAX_MZP: 20,              // Предел дохода для ВОСМС (2026): 20 МЗП
-    IPN_RATE: 0.10,                 // ИПН 10%
-    UNION_FEE_RATE: 0.01,           // Профсоюзный взнос 1% (опционально)
-    SICK_LEAVE_MAX_MRP: 25,         // Лимит больничного по ст. 133 ТК РК: 25 МРП/мес
-    AVG_WORK_DAYS_2026: 20.58       // Среднемесячное число раб. дней в 2026 г. (5-дневка)
+    OPV_MAX_MZP: 50,
+    VOSMS_MAX_MZP: 20,
+    SICK_LEAVE_MAX_MRP: 25,
+    AVG_WORK_DAYS_2026: 20.58
 };
 
 // Официальный баланс рабочего времени РК на 2026 год (40-часовая 5-дневная неделя)
@@ -19,15 +26,16 @@ const NORMS_2026 = [152, 160, 144, 176, 136, 176, 176, 168, 176, 168, 168, 176];
 
 const TRANSLATIONS = {
     ru: {
-        app_title: "Smart Salary",
-        app_subtitle: "Универсальный калькулятор зарплаты и личного бюджета",
-        preloader_subtitle: "Финансовые расчеты высокой точности",
+        app_title: "Tabys",
+        app_subtitle: "Универсальный калькулятор дохода и личного бюджета",
+        preloader_net_label: "РАСЧЕТ ЧИСТОГО ДОХОДА",
+        preloader_subtitle: "Инициализация финансового движка",
         tab_dashboard: "Обзор",
         tab_calc: "Калькулятор",
         tab_details: "Детализация",
         tab_expenses: "Расходы",
-        welcome_title: "Универсальный расчет зарплаты (2026)",
-        welcome_desc: "Рассчитайте чистую зарплату на руки для любой компании в Казахстане. Выберите формат работы (офис или вахта), введите оклад и свои часы — система учтет налоги 2026 года и поможет спланировать бюджет.",
+        welcome_title: "Универсальный расчет дохода (2026)",
+        welcome_desc: "Гибкий калькулятор для любых условий оплаты: выберите формат работы (офис или вахта), введите оклад, свои часы, настройте ставки налогов и любые удержания без привязки к шаблонам.",
         card_work_mode: "Формат работы",
         mode_office: "Офис",
         mode_shift: "Вахта",
@@ -37,34 +45,39 @@ const TRANSLATIONS = {
         label_salary: "Оклад (Gross, ₸)",
         label_month: "Месяц 2026",
         label_bonus_percent: "Премия (%)",
-        label_alimony: "Алименты (удержание)",
-        alimony_none: "Нет",
-        alimony_1: "25% (1 ребенок)",
-        alimony_2: "33.3% (2 детей)",
-        alimony_3: "50% (3+ детей)",
-        label_tax_deduction: "Базовый налоговый вычет (30 МРП)",
-        sub_tax_deduction: "129 750 ₸ — применяется по основному месту работы",
-        label_joint: "Доплата за совмещение",
-        sub_joint: "Настраиваемый процент от оклада",
-        label_joint_percent: "Процент доплаты (%)",
-        label_joint_period: "Совмещение с",
-        label_joint_period_end: "Совмещение по",
-        joint_period_hint: "* Необязательно. Если даты не указаны — доплата считается за весь месяц",
+        label_other_gross: "Прочие начисления (Gross, ₸)",
+        label_rates_settings: "Настройки налогов и коэффициентов",
+        sub_rates_settings: "По умолчанию ставки РК 2026 — можно изменить под любые условия",
+        label_opv_rate: "ОПВ (%)",
+        label_vosms_rate: "ВОСМС (%)",
+        label_ipn_rate: "ИПН (%)",
+        label_tax_deduction_amount: "Налоговый вычет (₸)",
+        label_apply_deduction: "Применять вычет",
+        label_apply_caps: "Лимиты ОПВ/ВОСМС (50/20 МЗП)",
+        rates_multipliers_title: "Коэффициенты оплаты часов",
+        label_holiday_mult: "Праздн. (×)",
+        label_night_pct: "Ночные (+%)",
+        label_overtime_mult: "Сверхур. (×)",
+        btn_reset_rates: "Сбросить по умолчанию (РК 2026)",
+        label_joint: "Дополнительная надбавка (%)",
+        sub_joint: "Процентная доплата к окладу за весь месяц или период",
+        label_joint_percent: "Процент надбавки (%)",
+        label_joint_period: "Период с",
+        label_joint_period_end: "Период по",
+        joint_period_hint: "* Необязательно. Если даты не указаны — надбавка считается за весь месяц",
         label_vacation: "Отпускные",
-        sub_vacation: "Расчет отпускных в месяце начала отпуска",
+        sub_vacation: "Расчет в месяце начала отпуска",
         label_vac_start: "Начало отпуска",
         label_vac_end: "Конец отпуска",
         label_avg_daily_wage: "Средний дневной заработок (₸)",
-        label_resort_allowance: "Пособие на оздоровление (₸)",
+        label_resort_allowance: "Доп. выплата к отпуску (₸)",
         sub_avg_daily_wage: "Если оставить средний заработок пустым — используется оценка от оклада (оклад / 20.58 раб. дней)",
         label_sick: "Больничный",
-        sub_sick: "Пособие по временной нетрудоспособности (ТК РК)",
+        sub_sick: "Пособие по временной нетрудоспособности",
         label_sick_start: "Больничный с",
         label_sick_end: "Больничный по",
         label_sick_custom: "Сумма пособия (₸, необязательно)",
-        sick_custom_hint: "Если не указывать — рассчитывается по закону РК (предел 25 МРП = 108 125 ₸/мес)",
-        label_union: "Профсоюзный взнос (1%)",
-        sub_union: "Удержание 1% от начисленного дохода (если вы состоите в профсоюзе)",
+        sick_custom_hint: "Если не указывать — рассчитывается автоматически (предел 25 МРП = 108 125 ₸/мес)",
         card_tabel: "Отработанные часы",
         label_norm: "Норма часов в месяц (ч)",
         label_total: "Отработано часов (ч)",
@@ -76,9 +89,21 @@ const TRANSLATIONS = {
         label_road: "Часы в пути (ч)",
         label_shift_days: "Дней на вахте",
         label_shift_rate: "Вахтовая надбавка / суточные (₸/день)",
-        extra_amounts_title: "Дополнительные суммы",
-        label_other_gross: "Прочие начисления (Gross, ₸)",
-        label_other_deduct: "Прочие удержания (Net, ₸)",
+        card_custom_deductions: "Дополнительные удержания",
+        deductions_hint: "Добавьте любые удержания без привязки к категориям: фиксированной суммой или процентом от Gross / Net.",
+        label_deduct_name: "Название (необязательно)",
+        placeholder_deduct_name: "Напр. Удержание 1",
+        label_deduct_type: "Способ расчета",
+        deduct_type_fixed: "Фикс. сумма (₸)",
+        deduct_type_pct_gross: "% от Gross (до налогов)",
+        deduct_type_pct_net: "% от Net (после налогов)",
+        label_deduct_value: "Значение (₸ или %)",
+        btn_add_deduction: "+ Добавить удержание",
+        deduct_default_name: "Удержание",
+        deduct_empty: "Дополнительных удержаний пока нет",
+        deduct_badge_fixed: "Фикс",
+        deduct_badge_gross: "% Gross",
+        deduct_badge_net: "% Net",
         summary_net: "Зарплата на руки (Net)",
         summary_gross: "Всего начислено (Gross)",
         summary_tax: "Налоги и удержания",
@@ -92,40 +117,38 @@ const TRANSLATIONS = {
         label_free_annual: "Свободно",
         dash_liabilities: "Обязательства",
         dash_potential: "Потенциал",
-        dash_chart_title: "Динамика зарплаты",
+        dash_chart_title: "Динамика дохода",
         month_short_jan: "Янв",
         month_short_jun: "Июн",
         month_short_dec: "Дек",
         months: ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"],
         row_basic: "Основная оплата",
-        row_holiday: "Праздничные / выходные (1.5×)",
-        row_night: "Ночные (+50%)",
-        row_overtime: "Сверхурочные (1.5×)",
+        row_holiday: "Праздничные / выходные",
+        row_night: "Ночные часы",
+        row_overtime: "Сверхурочные",
         row_training: "Обучение / командировка",
         row_bonus: "Премия",
         row_road: "Часы в пути",
         row_shift: "Вахтовая надбавка / суточные",
-        row_joint: "Доплата за совмещение",
+        row_joint: "Дополнительная надбавка",
         row_vacation_pay: "Отпускные",
-        row_resort: "Пособие на оздоровление",
+        row_resort: "Доп. выплата к отпуску",
         row_sick: "Пособие по больничному",
         row_other_gross: "Прочие начисления",
         row_total_gross: "Итого начислено (Gross)",
         row_total_net: "К выдаче на руки (Net)",
-        tax_opv: "ОПВ (10%)",
-        tax_vosms: "ВОСМС (2%)",
-        tax_ipn: "ИПН (10%)",
-        tax_union: "Профсоюзный взнос (1%)",
-        tax_alimony: "Алименты",
-        tax_other_deduct: "Прочие удержания",
+        tax_opv: "ОПВ",
+        tax_vosms: "ВОСМС",
+        tax_ipn: "ИПН",
         formula_hours_unit: "ч",
         formula_days_unit: "дн.",
         formula_work_days: "раб. дн.",
         formula_rate_unit: "₸/ч",
         formula_manual: "Ручной ввод",
+        formula_fixed: "Фиксированная сумма",
         formula_cap_opv: "Лимит 50 МЗП",
         formula_cap_vosms: "Лимит 20 МЗП",
-        formula_sick_cap: "Лимит 25 МРП по ТК РК",
+        formula_sick_cap: "Лимит 25 МРП",
         tab_expenses_title: "Добавить расход / кредит",
         label_exp_name: "Название",
         placeholder_exp: "Напр. Кредит на авто",
@@ -146,7 +169,7 @@ const TRANSLATIONS = {
         label_exp_term: "Срок (мес.)",
         btn_add_exp: "+ Добавить в список",
         card_your_expenses: "Ваши обязательства",
-        label_free_balance: "Свободный остаток (ЗП - Расходы)",
+        label_free_balance: "Свободный остаток (Доход - Расходы)",
         label_total_expenses: "Общая сумма расходов:",
         label_can_save: "Статус бюджета:",
         free_pct_label: "Свободно",
@@ -173,20 +196,34 @@ const TRANSLATIONS = {
         footer_mrp: "МРП 2026",
         footer_mzp: "МЗП 2026",
         footer_deduction: "Вычет (30 МРП)",
+        footer_whats_new: "✨ Что нового",
         donate_title: "Угостить разработчика чаем ☕",
         donate_sub: "Отсканируйте QR в приложении банка",
-        donate_banner_btn: "Поддержать"
+        donate_banner_btn: "Поддержать",
+        announce_badge: "ОБНОВЛЕНИЕ • TABYS",
+        announce_title: "Добро пожаловать в обновлённый Tabys!",
+        announce_lead: "Калькулятор перешёл на новое имя и стал полностью универсальным — теперь он подходит для любых компаний и форматов работы.",
+        announce_item1_title: "Выбор формата: Офис или Вахта",
+        announce_item1_desc: "Переключайте режим в один клик — для вахты открываются часы в пути, дни и суточные.",
+        announce_item2_title: "Свободный ввод часов",
+        announce_item2_desc: "Вместо жёстких шаблонов вы сами вводите свои часы за каждый месяц, а норма РК 2026 подставляется автоматически.",
+        announce_item3_title: "Универсальные удержания и налоги",
+        announce_item3_desc: "Добавляйте любые удержания (фикс, % от Gross или Net) и при необходимости меняйте ставки налогов и коэффициенты.",
+        announce_item4_title: "Ваши расходы сохранены",
+        announce_item4_desc: "Ранее добавленные расходы и кредиты автоматически перенесены в обновлённую версию.",
+        announce_cta: "Понятно, начать работу"
     },
     kk: {
-        app_title: "Smart Salary",
-        app_subtitle: "Жалақы мен жеке бюджетті есептеудің әмбебап құралы",
-        preloader_subtitle: "Жоғары дәлдіктегі қаржылық есептеулер",
+        app_title: "Tabys",
+        app_subtitle: "Табыс пен жеке бюджетті есептеудің әмбебап құралы",
+        preloader_net_label: "ТАЗА ТАБЫСТЫ ЕСЕПТЕУ",
+        preloader_subtitle: "Қаржылық жүйені іске қосу",
         tab_dashboard: "Шолу",
         tab_calc: "Есептегіш",
         tab_details: "Толығырақ",
         tab_expenses: "Шығындар",
-        welcome_title: "Әмбебап жалақы есептегіші (2026)",
-        welcome_desc: "Қазақстандағы кез келген компания үшін қолға тиетін таза жалақыны есептеңіз. Жұмыс форматын (офис немесе вахта) таңдап, жалақы мен сағаттарыңызды енгізіңіз — жүйе 2026 жылғы салықтарды есептеп, бюджетті жоспарлауға көмектеседі.",
+        welcome_title: "Әмбебап табыс есептегіші (2026)",
+        welcome_desc: "Кез келген төлем шарттарына арналған икемді есептегіш: жұмыс форматын (офис немесе вахта) таңдаңыз, жалақы мен сағаттарыңызды енгізіңіз, салық мөлшерлемелерін және кез келген ұстап қалуларды еркін баптаңыз.",
         card_work_mode: "Жұмыс форматы",
         mode_office: "Офис",
         mode_shift: "Вахта",
@@ -196,34 +233,39 @@ const TRANSLATIONS = {
         label_salary: "Жалақы (Gross, ₸)",
         label_month: "2026 жылдың айы",
         label_bonus_percent: "Сыйлықақы (%)",
-        label_alimony: "Алимент (ұстап қалу)",
-        alimony_none: "Жоқ",
-        alimony_1: "25% (1 бала)",
-        alimony_2: "33.3% (2 бала)",
-        alimony_3: "50% (3+ бала)",
-        label_tax_deduction: "Базалық салықтық шегерім (30 АЕК)",
-        sub_tax_deduction: "129 750 ₸ — негізгі жұмыс орны бойынша қолданылады",
-        label_joint: "Қоса атқару үшін үстеме",
-        sub_joint: "Жалақыдан пайызбен есептеледі",
+        label_other_gross: "Басқа есептеулер (Gross, ₸)",
+        label_rates_settings: "Салықтар мен коэффициенттер баптауы",
+        sub_rates_settings: "Әдепкі бойынша ҚР 2026 мөлшерлемелері — кез келген шартқа өзгертуге болады",
+        label_opv_rate: "БЖЗҚ (%)",
+        label_vosms_rate: "МӘМС (%)",
+        label_ipn_rate: "ЖТС (%)",
+        label_tax_deduction_amount: "Салық шегерімі (₸)",
+        label_apply_deduction: "Шегерімді қолдану",
+        label_apply_caps: "БЖЗҚ/МӘМС шектері (50/20 ЕТЖ)",
+        rates_multipliers_title: "Сағаттарды төлеу коэффициенттері",
+        label_holiday_mult: "Мереке (×)",
+        label_night_pct: "Түнгі (+%)",
+        label_overtime_mult: "Үстеме (×)",
+        btn_reset_rates: "Әдепкі мәнге қайтару (ҚР 2026)",
+        label_joint: "Қосымша үстеме (%)",
+        sub_joint: "Толық айға немесе белгілі кезеңге пайыздық үстеме",
         label_joint_percent: "Үстеме пайызы (%)",
-        label_joint_period: "Қоса атқару басы",
-        label_joint_period_end: "Қоса атқару соңы",
+        label_joint_period: "Кезең басы",
+        label_joint_period_end: "Кезең соңы",
         joint_period_hint: "* Міндетті емес. Күндер көрсетілмесе — толық айға есептеледі",
         label_vacation: "Демалыс ақысы",
         sub_vacation: "Демалыс басталған айда есептеледі",
         label_vac_start: "Демалыс басы",
         label_vac_end: "Демалыс соңы",
         label_avg_daily_wage: "Орташа күндік жалақы (₸)",
-        label_resort_allowance: "Сауықтыру жәрдемақысы (₸)",
+        label_resort_allowance: "Демалысқа қосымша төлем (₸)",
         sub_avg_daily_wage: "Орташа жалақы бос қалса — оклад бойынша бағаланады (оклад / 20.58 жұмыс күні)",
         label_sick: "Ауру демалысы",
-        sub_sick: "Уақытша еңбекке жарамсыздық жәрдемақысы (ҚР ЕК)",
+        sub_sick: "Уақытша еңбекке жарамсыздық жәрдемақысы",
         label_sick_start: "Ауру демалысы басы",
         label_sick_end: "Ауру демалысы соңы",
         label_sick_custom: "Жәрдемақы сомасы (₸, міндетті емес)",
-        sick_custom_hint: "Көрсетілмесе — ҚР заңы бойынша есептеледі (шек 25 АЕК = 108 125 ₸/ай)",
-        label_union: "Кәсіподақ жарнасы (1%)",
-        sub_union: "Есептелген табыстан 1% ұстап қалу (кәсіподақ мүшесі болсаңыз)",
+        sick_custom_hint: "Көрсетілмесе — автоматты есептеледі (шек 25 АЕК = 108 125 ₸/ай)",
         card_tabel: "Жұмыс істелген сағаттар",
         label_norm: "Айлық сағат нормасы (сағ)",
         label_total: "Жұмыс істелген сағат (сағ)",
@@ -235,10 +277,22 @@ const TRANSLATIONS = {
         label_road: "Жолдағы сағаттар (сағ)",
         label_shift_days: "Вахтадағы күндер",
         label_shift_rate: "Вахталық үстеме / тәуліктік (₸/күн)",
-        extra_amounts_title: "Қосымша сомалар",
-        label_other_gross: "Басқа есептеулер (Gross, ₸)",
-        label_other_deduct: "Басқа ұстап қалулар (Net, ₸)",
-        summary_net: "Қолға тиетін жалақы (Net)",
+        card_custom_deductions: "Қосымша ұстап қалулар",
+        deductions_hint: "Санаттарға байланбай кез келген ұстап қалуларды қосыңыз: тұрақты сома немесе Gross / Net пайызымен.",
+        label_deduct_name: "Атауы (міндетті емес)",
+        placeholder_deduct_name: "Мыс. Ұстап қалу 1",
+        label_deduct_type: "Есептеу тәсілі",
+        deduct_type_fixed: "Тұрақты сома (₸)",
+        deduct_type_pct_gross: "Gross-тан % (салыққа дейін)",
+        deduct_type_pct_net: "Net-тен % (салықтан кейін)",
+        label_deduct_value: "Мәні (₸ немесе %)",
+        btn_add_deduction: "+ Ұстап қалу қосу",
+        deduct_default_name: "Ұстап қалу",
+        deduct_empty: "Қосымша ұстап қалулар әзірге жоқ",
+        deduct_badge_fixed: "Фикс",
+        deduct_badge_gross: "% Gross",
+        deduct_badge_net: "% Net",
+        summary_net: "Қолға тиетін табыс (Net)",
         summary_gross: "Барлығы есептелді (Gross)",
         summary_tax: "Салықтар мен ұстап қалулар",
         card_gross: "Есептеулер",
@@ -251,40 +305,38 @@ const TRANSLATIONS = {
         label_free_annual: "Бос",
         dash_liabilities: "Міндеттемелер",
         dash_potential: "Әлеует",
-        dash_chart_title: "Жалақы динамикасы",
+        dash_chart_title: "Табыс динамикасы",
         month_short_jan: "Қаң",
         month_short_jun: "Мау",
         month_short_dec: "Жел",
         months: ["Қаңтар", "Ақпан", "Наурыз", "Сәуір", "Мамыр", "Маусым", "Шілде", "Тамыз", "Қыркүйек", "Қазан", "Қараша", "Желтоқсан"],
         row_basic: "Негізгі төлем",
-        row_holiday: "Мереке / демалыс күндері (1.5×)",
-        row_night: "Түнгі сағаттар (+50%)",
-        row_overtime: "Үстеме жұмыс (1.5×)",
+        row_holiday: "Мереке / демалыс күндері",
+        row_night: "Түнгі сағаттар",
+        row_overtime: "Үстеме жұмыс",
         row_training: "Оқу / іссапар",
         row_bonus: "Сыйлықақы",
         row_road: "Жолдағы сағаттар",
         row_shift: "Вахталық үстеме / тәуліктік",
-        row_joint: "Қоса атқару үстемесі",
+        row_joint: "Қосымша үстеме",
         row_vacation_pay: "Демалыс ақысы",
-        row_resort: "Сауықтыру жәрдемақысы",
+        row_resort: "Демалысқа қосымша төлем",
         row_sick: "Ауру демалысы жәрдемақысы",
         row_other_gross: "Басқа есептеулер",
         row_total_gross: "Барлығы есептелді (Gross)",
         row_total_net: "Қолға беріледі (Net)",
-        tax_opv: "БЖЗҚ / ОПВ (10%)",
-        tax_vosms: "МӘМС / ВОСМС (2%)",
-        tax_ipn: "ЖТС / ИПН (10%)",
-        tax_union: "Кәсіподақ жарнасы (1%)",
-        tax_alimony: "Алимент",
-        tax_other_deduct: "Басқа ұстап қалулар",
+        tax_opv: "БЖЗҚ / ОПВ",
+        tax_vosms: "МӘМС / ВОСМС",
+        tax_ipn: "ЖТС / ИПН",
         formula_hours_unit: "сағ",
         formula_days_unit: "күн",
         formula_work_days: "жұм. күн",
         formula_rate_unit: "₸/сағ",
         formula_manual: "Қолмен енгізу",
+        formula_fixed: "Тұрақты сома",
         formula_cap_opv: "Шек 50 ЕТЖ",
         formula_cap_vosms: "Шек 20 ЕТЖ",
-        formula_sick_cap: "ҚР ЕК бойынша шек 25 АЕК",
+        formula_sick_cap: "Шек 25 АЕК",
         tab_expenses_title: "Шығынды / Кредитті қосу",
         label_exp_name: "Атауы",
         placeholder_exp: "Мысалы: Көлік кредиті",
@@ -305,7 +357,7 @@ const TRANSLATIONS = {
         label_exp_term: "Мерзімі (ай)",
         btn_add_exp: "+ Тізімге қосу",
         card_your_expenses: "Сіздің міндеттемелеріңіз",
-        label_free_balance: "Бос қалдық (Жалақы - Шығыстар)",
+        label_free_balance: "Бос қалдық (Табыс - Шығыстар)",
         label_total_expenses: "Шығыстардың жалпы сомасы:",
         label_can_save: "Бюджет күйі:",
         free_pct_label: "Бос",
@@ -332,9 +384,22 @@ const TRANSLATIONS = {
         footer_mrp: "АЕК 2026",
         footer_mzp: "ЕТЖ 2026",
         footer_deduction: "Шегерім (30 АЕК)",
+        footer_whats_new: "✨ Жаңалықтар",
         donate_title: "Әзірлеушіге шай сыйлау ☕",
         donate_sub: "Банк қосымшасында QR-ды сканерлеңіз",
-        donate_banner_btn: "Қолдау көрсету"
+        donate_banner_btn: "Қолдау көрсету",
+        announce_badge: "ЖАҢАРТУ • TABYS",
+        announce_title: "Жаңартылған Tabys-қа қош келдіңіз!",
+        announce_lead: "Есептегіш жаңа атауға өтті және толығымен әмбебап болды — енді ол кез келген компания мен жұмыс форматына жарайды.",
+        announce_item1_title: "Жұмыс форматын таңдау: Офис немесе Вахта",
+        announce_item1_desc: "Режимді бір батырмамен ауыстырыңыз — вахта үшін жолдағы сағаттар, күндер мен тәуліктік төлем ашылады.",
+        announce_item2_title: "Сағаттарды еркін енгізу",
+        announce_item2_desc: "Қатаң үлгілердің орнына әр айдағы сағаттарыңызды өзіңіз енгізесіз, ал ҚР 2026 нормасы автоматты түрде қойылады.",
+        announce_item3_title: "Әмбебап ұстап қалулар мен салықтар",
+        announce_item3_desc: "Кез келген ұстап қалуларды (фикс, Gross не Net пайызы) қосып, қажет болса салық мөлшерлемелерін өзгертіңіз.",
+        announce_item4_title: "Шығындарыңыз сақталды",
+        announce_item4_desc: "Бұрын енгізген шығындарыңыз бен кредиттеріңіз жаңа нұсқаға автоматты түрде көшірілді.",
+        announce_cta: "Түсінікті, жұмысты бастау"
     }
 };
 
@@ -347,38 +412,45 @@ function safeJsonParse(raw, fallback) {
     }
 }
 
+const savedRates = safeJsonParse(localStorage.getItem('tabys_rates'), null);
+
 let currentState = {
-    lang: localStorage.getItem('selected_lang') || 'ru',
-    workMode: localStorage.getItem('workMode') === 'shift' ? 'shift' : 'office',
-    salary: parseFloat(localStorage.getItem('salary')) || 500000,
-    bonusPercent: parseFloat(localStorage.getItem('bonusPercent')) || 0,
-    taxDeduction: localStorage.getItem('taxDeduction') !== 'false',
-    alimony: parseFloat(localStorage.getItem('alimony')) || 0,
-    joint: localStorage.getItem('joint') === 'true',
-    jointPercent: parseFloat(localStorage.getItem('jointPercent')) || 30,
-    shiftRate: parseFloat(localStorage.getItem('shiftRate')) || 0,
-    unionFeeByMonth: safeJsonParse(localStorage.getItem('unionFeeByMonth'), {}),
-    monthlyInputs: safeJsonParse(localStorage.getItem('smart_salary_monthly_inputs'), { office: {}, shift: {} }),
-    expenses: safeJsonParse(localStorage.getItem('shiftcalc_expenses'), []),
+    lang: localStorage.getItem('tabys_lang') || localStorage.getItem('selected_lang') || 'ru',
+    workMode: (localStorage.getItem('tabys_workMode') || localStorage.getItem('workMode')) === 'shift' ? 'shift' : 'office',
+    salary: parseFloat(localStorage.getItem('tabys_salary') || localStorage.getItem('salary')) || 500000,
+    bonusPercent: parseFloat(localStorage.getItem('tabys_bonusPercent') || localStorage.getItem('bonusPercent')) || 0,
+    joint: (localStorage.getItem('tabys_joint') || localStorage.getItem('joint')) === 'true',
+    jointPercent: parseFloat(localStorage.getItem('tabys_jointPercent') || localStorage.getItem('jointPercent')) || 30,
+    shiftRate: parseFloat(localStorage.getItem('tabys_shiftRate') || localStorage.getItem('shiftRate')) || 0,
+    rates: { ...DEFAULT_RATES, ...(savedRates || {}) },
+    customDeductions: safeJsonParse(localStorage.getItem('tabys_custom_deductions'), []),
+    monthlyInputs: safeJsonParse(
+        localStorage.getItem('tabys_monthly_inputs') || localStorage.getItem('smart_salary_monthly_inputs'),
+        { office: {}, shift: {} }
+    ),
+    expenses: safeJsonParse(
+        localStorage.getItem('tabys_expenses') || localStorage.getItem('shiftcalc_expenses'),
+        []
+    ),
     selectedMonth: new Date().getMonth(),
-    lastNet: 0
+    lastNet: 0,
+    lastResult: null
 };
 
 if (!currentState.monthlyInputs.office) currentState.monthlyInputs.office = {};
 if (!currentState.monthlyInputs.shift) currentState.monthlyInputs.shift = {};
 
 function savePersistentState() {
-    localStorage.setItem('selected_lang', currentState.lang);
-    localStorage.setItem('workMode', currentState.workMode);
-    localStorage.setItem('salary', currentState.salary);
-    localStorage.setItem('bonusPercent', currentState.bonusPercent);
-    localStorage.setItem('taxDeduction', currentState.taxDeduction);
-    localStorage.setItem('alimony', currentState.alimony);
-    localStorage.setItem('joint', currentState.joint);
-    localStorage.setItem('jointPercent', currentState.jointPercent);
-    localStorage.setItem('shiftRate', currentState.shiftRate);
-    localStorage.setItem('unionFeeByMonth', JSON.stringify(currentState.unionFeeByMonth));
-    localStorage.setItem('smart_salary_monthly_inputs', JSON.stringify(currentState.monthlyInputs));
+    localStorage.setItem('tabys_lang', currentState.lang);
+    localStorage.setItem('tabys_workMode', currentState.workMode);
+    localStorage.setItem('tabys_salary', currentState.salary);
+    localStorage.setItem('tabys_bonusPercent', currentState.bonusPercent);
+    localStorage.setItem('tabys_joint', currentState.joint);
+    localStorage.setItem('tabys_jointPercent', currentState.jointPercent);
+    localStorage.setItem('tabys_shiftRate', currentState.shiftRate);
+    localStorage.setItem('tabys_rates', JSON.stringify(currentState.rates));
+    localStorage.setItem('tabys_custom_deductions', JSON.stringify(currentState.customDeductions));
+    localStorage.setItem('tabys_monthly_inputs', JSON.stringify(currentState.monthlyInputs));
 }
 
 function t(key) {
@@ -388,13 +460,14 @@ function t(key) {
 
 function changeLanguage(lang) {
     currentState.lang = lang;
-    localStorage.setItem('selected_lang', lang);
+    localStorage.setItem('tabys_lang', lang);
     updateLangButtons();
     updateUIStrings();
     renderMonthDropdown();
     updateWorkModeUI();
+    renderCustomDeductions();
     renderExpenses();
-    calculate();
+    _calculate();
 }
 
 function updateLangButtons() {
@@ -433,8 +506,10 @@ document.addEventListener('DOMContentLoaded', () => {
     updateUIStrings();
     renderMonthDropdown();
     updateWorkModeUI();
+    loadRatesToUI();
     loadMonthFieldsToUI();
     _calculate();
+    runDashboardPreloader();
 });
 
 function initApp() {
@@ -443,12 +518,6 @@ function initApp() {
 
     const bonusEl = document.getElementById('bonus-percent');
     if (bonusEl) bonusEl.value = currentState.bonusPercent || '';
-
-    const taxDedEl = document.getElementById('tax-deduction-toggle');
-    if (taxDedEl) taxDedEl.checked = currentState.taxDeduction;
-
-    const alimonyEl = document.getElementById('alimony-percent');
-    if (alimonyEl) alimonyEl.value = currentState.alimony;
 
     const jointEl = document.getElementById('joint-role');
     if (jointEl) {
@@ -464,36 +533,72 @@ function initApp() {
     if (shiftRateEl) shiftRateEl.value = currentState.shiftRate || '';
 
     initDonateBanner();
+}
 
-    // Preloader timeline
-    if (typeof gsap !== 'undefined') {
-        const tl = gsap.timeline({ onComplete: hidePreloader });
-        tl.to(".preloader-logo", {
-            scale: 1,
-            opacity: 1,
-            duration: 0.7,
-            ease: "back.out(1.7)"
-        })
-        .to(".preloader-title span", {
-            y: 0,
-            opacity: 1,
-            duration: 0.45,
-            stagger: 0.04,
-            ease: "power3.out"
-        }, "-=0.35")
-        .to(".preloader-subtitle", {
-            opacity: 1,
-            y: 0,
-            duration: 0.5
-        }, "-=0.25")
-        .to(".preloader-progress", {
-            width: "100%",
-            duration: 0.9,
-            ease: "power2.inOut"
-        }, "-=0.65");
-    } else {
+function runDashboardPreloader() {
+    const preloader = document.getElementById('preloader');
+    if (!preloader) {
         hidePreloader();
+        return;
     }
+
+    const res = currentState.lastResult;
+    const targetGross = (res && res.totalGross > 0) ? Math.round(res.totalGross) : 650000;
+    const targetTax = (res && res.totalDeductions > 0) ? Math.round(res.totalDeductions) : 118525;
+    const targetNet = (res && res.totalNet > 0) ? Math.round(res.totalNet) : (targetGross - targetTax);
+    const targetRate = (res && res.R > 0) ? Math.round(res.R) : 3693;
+
+    const pctEl = document.getElementById('preloader-pct');
+    const netEl = document.getElementById('preloader-net');
+    const grossEl = document.getElementById('preloader-gross');
+    const taxEl = document.getElementById('preloader-tax');
+    const rateEl = document.getElementById('preloader-rate');
+    const rateUnit = t('formula_rate_unit');
+
+    if (typeof gsap === 'undefined') {
+        if (pctEl) pctEl.textContent = '100%';
+        if (netEl) netEl.textContent = `${targetNet.toLocaleString('ru-RU')} ₸`;
+        if (grossEl) grossEl.textContent = `${targetGross.toLocaleString('ru-RU')} ₸`;
+        if (taxEl) taxEl.textContent = `−${targetTax.toLocaleString('ru-RU')} ₸`;
+        if (rateEl) rateEl.textContent = `${targetRate.toLocaleString('ru-RU')} ${rateUnit}`;
+        setTimeout(hidePreloader, 350);
+        return;
+    }
+
+    const counters = { pct: 0, net: 0, gross: 0, tax: 0, rate: 0 };
+
+    const tl = gsap.timeline({ onComplete: hidePreloader });
+
+    tl.fromTo(".preloader-dash",
+        { y: 20, opacity: 0, scale: 0.96 },
+        { y: 0, opacity: 1, scale: 1, duration: 0.45, ease: "power3.out" }
+    )
+    .to(counters, {
+        pct: 100,
+        net: targetNet,
+        gross: targetGross,
+        tax: targetTax,
+        rate: targetRate,
+        duration: 1.15,
+        ease: "power2.out",
+        onUpdate: () => {
+            if (pctEl) pctEl.textContent = `${Math.round(counters.pct)}%`;
+            if (netEl) netEl.textContent = `${Math.round(counters.net).toLocaleString('ru-RU')} ₸`;
+            if (grossEl) grossEl.textContent = `${Math.round(counters.gross).toLocaleString('ru-RU')} ₸`;
+            if (taxEl) taxEl.textContent = `−${Math.round(counters.tax).toLocaleString('ru-RU')} ₸`;
+            if (rateEl) rateEl.textContent = `${Math.round(counters.rate).toLocaleString('ru-RU')} ${rateUnit}`;
+        }
+    }, "-=0.15")
+    .fromTo(".preloader-sparkline .spark-bar",
+        { scaleY: 0.08, opacity: 0.25 },
+        { scaleY: 1, opacity: 1, duration: 0.65, stagger: 0.07, ease: "back.out(1.4)" },
+        "<0.05"
+    )
+    .to("#preloader-progress", {
+        width: "100%",
+        duration: 1.15,
+        ease: "power2.inOut"
+    }, "<");
 }
 
 function hidePreloader() {
@@ -511,7 +616,7 @@ function hidePreloader() {
                     gsap.from(".gsap-reveal", {
                         y: 16,
                         opacity: 0,
-                        duration: 0.6,
+                        duration: 0.55,
                         stagger: 0.04,
                         ease: "power2.out",
                         clearProps: "all"
@@ -519,6 +624,7 @@ function hidePreloader() {
                 });
             }
             _calculate();
+            maybeShowAnnouncement();
         }
     };
 
@@ -529,14 +635,67 @@ function hidePreloader() {
 
     preloader.classList.add('fade-out');
     if (typeof gsap !== 'undefined') {
-        gsap.to(".preloader-content", {
-            scale: 1.04,
+        gsap.to(".preloader-dash", {
+            scale: 0.96,
+            y: -12,
             opacity: 0,
             duration: 0.35,
             ease: "power2.in"
         });
     }
-    setTimeout(reveal, 450);
+    setTimeout(reveal, 400);
+}
+
+function loadRatesToUI() {
+    const r = currentState.rates;
+    const set = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val;
+    };
+    set('rate-opv', r.opvRate);
+    set('rate-vosms', r.vosmsRate);
+    set('rate-ipn', r.ipnRate);
+    set('rate-tax-deduction', r.taxDeductionAmount);
+    set('rate-holiday-mult', r.holidayMult);
+    set('rate-night-pct', r.nightPct);
+    set('rate-overtime-mult', r.overtimeMult);
+
+    const dedCB = document.getElementById('tax-deduction-toggle');
+    if (dedCB) dedCB.checked = !!r.applyDeduction;
+
+    const capsCB = document.getElementById('apply-caps-toggle');
+    if (capsCB) capsCB.checked = !!r.applyCaps;
+}
+
+function onRatesInput() {
+    const num = (id, def, min = 0) => {
+        const el = document.getElementById(id);
+        if (!el || el.value === '') return def;
+        const v = parseFloat(el.value);
+        return isNaN(v) ? def : Math.max(min, v);
+    };
+
+    currentState.rates = {
+        opvRate: num('rate-opv', 0, 0),
+        vosmsRate: num('rate-vosms', 0, 0),
+        ipnRate: num('rate-ipn', 0, 0),
+        taxDeductionAmount: num('rate-tax-deduction', 0, 0),
+        applyDeduction: !!document.getElementById('tax-deduction-toggle')?.checked,
+        applyCaps: !!document.getElementById('apply-caps-toggle')?.checked,
+        holidayMult: num('rate-holiday-mult', 1, 1),
+        nightPct: num('rate-night-pct', 0, 0),
+        overtimeMult: num('rate-overtime-mult', 1, 1)
+    };
+
+    savePersistentState();
+    calculate();
+}
+
+function resetRatesToDefault() {
+    currentState.rates = { ...DEFAULT_RATES };
+    loadRatesToUI();
+    savePersistentState();
+    _calculate();
 }
 
 function setWorkMode(mode) {
@@ -576,8 +735,7 @@ function getDefaultMonthHours(mode, monthIdx) {
         training: 0,
         road: 0,
         shiftDays: 0,
-        otherGross: 0,
-        otherDeduct: 0
+        otherGross: 0
     };
 }
 
@@ -616,7 +774,6 @@ function loadMonthFieldsToUI() {
     };
 
     setVal('input-norm', saved && saved.norm !== undefined ? saved.norm : defaults.norm);
-    // В офисе по умолчанию норма часов; на вахте — сохранённые часы или норма (клиент вводит свои)
     setVal('input-total', saved && saved.total !== undefined ? saved.total : defaults.total);
     setVal('input-holiday', saved ? saved.holiday : 0, true);
     setVal('input-night', saved ? saved.night : 0, true);
@@ -626,12 +783,6 @@ function loadMonthFieldsToUI() {
     setVal('input-shift-days', saved ? saved.shiftDays : 0, true);
     setVal('input-shift-rate', currentState.shiftRate, true);
     setVal('input-other-gross', saved ? saved.otherGross : 0, true);
-    setVal('input-other-deduct', saved ? saved.otherDeduct : 0, true);
-
-    const unionCB = document.getElementById('union-fee-toggle');
-    if (unionCB) {
-        unionCB.checked = getUnionStateForMonth(m);
-    }
 }
 
 function onMonthChange() {
@@ -664,8 +815,7 @@ function onHoursInput() {
         training: numVal('input-training', 0),
         road: numVal('input-road', 0),
         shiftDays: numVal('input-shift-days', 0),
-        otherGross: numVal('input-other-gross', 0),
-        otherDeduct: numVal('input-other-deduct', 0)
+        otherGross: numVal('input-other-gross', 0)
     };
 
     currentState.shiftRate = numVal('input-shift-rate', 0);
@@ -673,24 +823,89 @@ function onHoursInput() {
     calculate();
 }
 
-function getUnionStateForMonth(monthIdx) {
-    let val = false; // По умолчанию профсоюз отключен (универсально)
-    for (let i = 0; i <= monthIdx; i++) {
-        if (currentState.unionFeeByMonth[i] !== undefined) {
-            val = currentState.unionFeeByMonth[i];
-        }
-    }
-    return val;
+// --- Универсальный конструктор удержаний (обезличенный) ---
+
+function addCustomDeduction() {
+    const nameEl = document.getElementById('deduct-name');
+    const typeEl = document.getElementById('deduct-type');
+    const valEl = document.getElementById('deduct-value');
+
+    const rawName = nameEl ? nameEl.value.trim() : '';
+    const type = typeEl ? typeEl.value : 'fixed';
+    const value = parseFloat(valEl?.value);
+
+    if (isNaN(value) || value <= 0) return;
+
+    currentState.customDeductions.push({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        name: rawName,
+        type,
+        value,
+        enabled: true
+    });
+
+    if (nameEl) nameEl.value = '';
+    if (valEl) valEl.value = '';
+
+    savePersistentState();
+    _calculate();
 }
 
-function handleUnionToggle() {
-    const isChecked = !!document.getElementById('union-fee-toggle')?.checked;
-    const currentMonth = currentState.selectedMonth;
-    for (let i = currentMonth; i < 12; i++) {
-        currentState.unionFeeByMonth[i] = isChecked;
-    }
+function toggleCustomDeduction(id) {
+    const item = currentState.customDeductions.find(d => d.id === id);
+    if (!item) return;
+    item.enabled = !item.enabled;
     savePersistentState();
-    calculate();
+    _calculate();
+}
+
+function deleteCustomDeduction(id) {
+    currentState.customDeductions = currentState.customDeductions.filter(d => d.id !== id);
+    savePersistentState();
+    _calculate();
+}
+
+function getDeductionDisplayName(d, index) {
+    if (d.name && d.name.trim()) return d.name.trim();
+    return `${t('deduct_default_name')} №${index + 1}`;
+}
+
+function renderCustomDeductions(computedMap = {}) {
+    const container = document.getElementById('custom-deductions-list');
+    if (!container) return;
+
+    if (currentState.customDeductions.length === 0) {
+        container.innerHTML = `<div class="deduction-empty">${t('deduct_empty')}</div>`;
+        return;
+    }
+
+    container.innerHTML = currentState.customDeductions.map((d, idx) => {
+        const displayName = escapeHtml(getDeductionDisplayName(d, idx));
+        const badgeText = d.type === 'percent_gross'
+            ? `${d.value}% Gross`
+            : d.type === 'percent_net'
+                ? `${d.value}% Net`
+                : formatCurrency(d.value);
+        const computedVal = computedMap[d.id] || 0;
+
+        return `
+            <div class="deduction-item ${d.enabled ? '' : 'disabled'}">
+                <label class="deduction-check">
+                    <input type="checkbox" ${d.enabled ? 'checked' : ''} onchange="toggleCustomDeduction(${d.id})">
+                    <div class="deduction-info">
+                        <span class="deduction-name">${displayName}</span>
+                        <span class="deduction-meta">${badgeText}</span>
+                    </div>
+                </label>
+                <div class="deduction-actions">
+                    <span class="deduction-amount">−${formatCurrency(d.enabled ? computedVal : 0)}</span>
+                    <button type="button" class="btn-delete" onclick="deleteCustomDeduction(${d.id})" aria-label="Delete">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18m-2 0v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6m3 0V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
+                    </button>
+                </div>
+            </div>
+        `;
+    }).join('');
 }
 
 function toggleSection(checkboxId, boxId) {
@@ -738,6 +953,24 @@ function initDonateBanner() {
     }
 }
 
+function toggleAnnouncementModal(show) {
+    const overlay = document.getElementById('announcement-modal-overlay');
+    if (!overlay) return;
+    overlay.classList.toggle('open', !!show);
+}
+
+function dismissAnnouncementModal() {
+    toggleAnnouncementModal(false);
+    localStorage.setItem('tabys_v2_announcement_seen', 'true');
+}
+
+function maybeShowAnnouncement() {
+    if (localStorage.getItem('tabys_v2_announcement_seen') === 'true') return;
+    setTimeout(() => {
+        toggleAnnouncementModal(true);
+    }, 350);
+}
+
 function countWeekdaysInclusive(startDate, endDate) {
     if (isNaN(startDate) || isNaN(endDate) || endDate < startDate) return 0;
     let count = 0;
@@ -759,6 +992,7 @@ function parseLocalDate(str) {
 }
 
 function computeMonthPayroll(monthIdx, hoursData, options) {
+    const rates = { ...DEFAULT_RATES, ...(options.rates || {}) };
     const salary = Math.max(0, options.salary || 0);
     const norm = Math.max(1, hoursData.norm || NORMS_2026[monthIdx] || 168);
     const R = salary / norm;
@@ -769,23 +1003,26 @@ function computeMonthPayroll(monthIdx, hoursData, options) {
     const overtimeHours = Math.max(0, hoursData.overtime || 0);
     const trainingHours = Math.max(0, hoursData.training || 0);
 
-    // Основная оплата и праздничные (по ТК РК ст. 109 — не ниже 1.5×)
+    const holidayMult = Math.max(1, rates.holidayMult);
+    const nightExtraRatio = Math.max(0, rates.nightPct) / 100;
+    const overtimeMult = Math.max(1, rates.overtimeMult);
+
+    // Основная оплата и праздничные / выходные
     const workHoursClean = Math.max(0, totalHours - holidayHours);
     const basicPay = workHoursClean * R;
     const holidayBase = holidayHours * R;
-    const holidayExtra = holidayHours * R * 0.5;
-    const holidayTotal = holidayBase + holidayExtra;
+    const holidayTotal = holidayHours * R * holidayMult;
 
-    // Ночные (+50% по ТК РК ст. 110)
-    const nightPay = nightHours * R * 0.5;
+    // Ночные (+%)
+    const nightPay = nightHours * R * nightExtraRatio;
 
-    // Сверхурочные (1.5× по ТК РК ст. 108)
-    const overtimePay = overtimeHours * R * 1.5;
+    // Сверхурочные (×)
+    const overtimePay = overtimeHours * R * overtimeMult;
 
     // Обучение / командировка
     const trainingPay = trainingHours * R;
 
-    // Премия (% задаёт пользователь, по умолчанию 0%)
+    // Премия (% задается пользователем, по умолчанию 0%)
     const bonusPercent = Math.max(0, options.bonusPercent || 0);
     const bonusBase = basicPay + holidayBase + nightPay;
     const bonusPay = bonusPercent > 0 ? bonusBase * (bonusPercent / 100) : 0;
@@ -798,7 +1035,7 @@ function computeMonthPayroll(monthIdx, hoursData, options) {
     const shiftRate = isShift ? Math.max(0, options.shiftRate || 0) : 0;
     const shiftAllowance = shiftDays * shiftRate;
 
-    // Совмещение (настраиваемый процент и опциональный период)
+    // Дополнительная надбавка (%)
     let jointPay = 0;
     let jointFormula = '';
     if (options.joint && options.jointPercent > 0) {
@@ -823,11 +1060,10 @@ function computeMonthPayroll(monthIdx, hoursData, options) {
         jointPay = totalHours * R * ratio * (options.jointPercent / 100);
     }
 
-    // Средний дневной заработок (для отпуска и больничного)
     const autoAvgDaily = salary > 0 ? (salary / CONFIG.AVG_WORK_DAYS_2026) : 0;
     const avgDailyWage = options.avgDailyWage > 0 ? options.avgDailyWage : autoAvgDaily;
 
-    // Отпускные (начисляются в месяце начала отпуска)
+    // Отпускные
     let vacationPay = 0;
     let vacationWorkDays = 0;
     let resortAllowance = 0;
@@ -839,7 +1075,7 @@ function computeMonthPayroll(monthIdx, hoursData, options) {
         }
     }
 
-    // Больничный (ст. 133 ТК РК: средний дневной × рабочие дни, лимит 25 МРП/мес, либо ручная сумма)
+    // Больничный
     let sickPay = 0;
     let sickFormula = '';
     if (options.sick && options.sickStart && options.sickEnd && options.sickEnd >= options.sickStart) {
@@ -864,36 +1100,67 @@ function computeMonthPayroll(monthIdx, hoursData, options) {
     }
 
     const otherGross = Math.max(0, hoursData.otherGross || 0);
-    const otherDeduct = Math.max(0, hoursData.otherDeduct || 0);
 
     const totalGross =
         basicPay + holidayTotal + nightPay + overtimePay + trainingPay +
         bonusPay + roadPay + shiftAllowance + jointPay +
         vacationPay + resortAllowance + sickPay + otherGross;
 
-    // НАЛОГИ РК 2026
+    // НАЛОГИ (с настраиваемыми ставками и опциональными лимитами РК)
     const opvCapIncome = CONFIG.OPV_MAX_MZP * CONFIG.MZP_2026;
     const vosmsCapIncome = CONFIG.VOSMS_MAX_MZP * CONFIG.MZP_2026;
 
-    const opvBase = Math.min(totalGross, opvCapIncome);
-    const opv = Math.round(opvBase * CONFIG.OPV_RATE);
+    const opvBase = rates.applyCaps ? Math.min(totalGross, opvCapIncome) : totalGross;
+    const opv = Math.round(opvBase * (Math.max(0, rates.opvRate) / 100));
 
-    const vosmsBase = Math.min(totalGross, vosmsCapIncome);
-    const vosms = Math.round(vosmsBase * CONFIG.VOSMS_RATE);
+    const vosmsBase = rates.applyCaps ? Math.min(totalGross, vosmsCapIncome) : totalGross;
+    const vosms = Math.round(vosmsBase * (Math.max(0, rates.vosmsRate) / 100));
 
-    const appliedDeduction = options.taxDeduction ? CONFIG.TAX_DEDUCTION : 0;
+    const appliedDeduction = rates.applyDeduction ? Math.max(0, rates.taxDeductionAmount) : 0;
     const taxableIncome = Math.max(0, totalGross - opv - vosms - appliedDeduction);
-    const ipn = Math.round(taxableIncome * CONFIG.IPN_RATE);
+    const ipn = Math.round(taxableIncome * (Math.max(0, rates.ipnRate) / 100));
 
-    const unionFee = options.unionFee ? Math.round(totalGross * CONFIG.UNION_FEE_RATE) : 0;
-    const netBeforeAlimony = Math.max(0, totalGross - opv - vosms - ipn - unionFee);
-    const alimonyAmount = Math.round(netBeforeAlimony * ((options.alimony || 0) / 100));
-
-    const totalNet = Math.max(0, netBeforeAlimony - alimonyAmount - otherDeduct);
     const totalTaxes = opv + vosms + ipn;
-    const totalDeductions = totalTaxes + unionFee + alimonyAmount + otherDeduct;
+    const netAfterTaxes = Math.max(0, totalGross - totalTaxes);
+
+    // УНИВЕРСАЛЬНЫЕ ПОЛЬЗОВАТЕЛЬСКИЕ УДЕРЖАНИЯ (обезличенные)
+    const customList = Array.isArray(options.customDeductions) ? options.customDeductions : [];
+    const deductionBreakdown = [];
+    const deductionAmountMap = {};
+    let totalCustomDeductions = 0;
+
+    customList.forEach((d, idx) => {
+        let amount = 0;
+        let formula = '';
+        if (d.type === 'percent_gross') {
+            amount = Math.round(totalGross * (Math.max(0, d.value) / 100));
+            formula = `Gross × ${d.value}%`;
+        } else if (d.type === 'percent_net') {
+            amount = Math.round(netAfterTaxes * (Math.max(0, d.value) / 100));
+            formula = `Net × ${d.value}%`;
+        } else {
+            amount = Math.round(Math.max(0, d.value));
+            formula = t('formula_fixed');
+        }
+
+        deductionAmountMap[d.id] = amount;
+
+        if (d.enabled && amount > 0) {
+            totalCustomDeductions += amount;
+            deductionBreakdown.push({
+                id: d.id,
+                label: getDeductionDisplayName(d, idx),
+                amount,
+                formula
+            });
+        }
+    });
+
+    const totalDeductions = totalTaxes + totalCustomDeductions;
+    const totalNet = Math.max(0, totalGross - totalDeductions);
 
     return {
+        rates,
         R,
         norm,
         totalHours,
@@ -909,7 +1176,6 @@ function computeMonthPayroll(monthIdx, hoursData, options) {
         bonusBase,
         basicPay,
         holidayBase,
-        holidayExtra,
         holidayTotal,
         nightPay,
         overtimePay,
@@ -926,19 +1192,18 @@ function computeMonthPayroll(monthIdx, hoursData, options) {
         sickPay,
         sickFormula,
         otherGross,
-        otherDeduct,
         totalGross,
         opv,
-        opvCapped: totalGross > opvCapIncome,
+        opvCapped: rates.applyCaps && totalGross > opvCapIncome,
         vosms,
-        vosmsCapped: totalGross > vosmsCapIncome,
+        vosmsCapped: rates.applyCaps && totalGross > vosmsCapIncome,
         appliedDeduction,
         taxableIncome,
         ipn,
-        unionFee,
-        alimonyPercent: options.alimony || 0,
-        alimonyAmount,
+        deductionBreakdown,
+        deductionAmountMap,
         totalTaxes,
+        totalCustomDeductions,
         totalDeductions,
         totalNet
     };
@@ -947,8 +1212,6 @@ function computeMonthPayroll(monthIdx, hoursData, options) {
 function readCurrentOptionsFromUI() {
     const salary = parseFloat(document.getElementById('base-salary')?.value) || 0;
     const bonusPercent = parseFloat(document.getElementById('bonus-percent')?.value) || 0;
-    const taxDeduction = !!document.getElementById('tax-deduction-toggle')?.checked;
-    const alimony = parseFloat(document.getElementById('alimony-percent')?.value) || 0;
     const joint = !!document.getElementById('joint-role')?.checked;
     const jointPercent = parseFloat(document.getElementById('joint-percent')?.value) || 0;
     const jointStart = parseLocalDate(document.getElementById('joint-start')?.value);
@@ -971,8 +1234,8 @@ function readCurrentOptionsFromUI() {
         workMode: currentState.workMode,
         salary,
         bonusPercent,
-        taxDeduction,
-        alimony,
+        rates: currentState.rates,
+        customDeductions: currentState.customDeductions,
         joint,
         jointPercent,
         jointStart,
@@ -1007,8 +1270,7 @@ function readCurrentHoursFromUI() {
         training: num('input-training', 0),
         road: num('input-road', 0),
         shiftDays: num('input-shift-days', 0),
-        otherGross: num('input-other-gross', 0),
-        otherDeduct: num('input-other-deduct', 0)
+        otherGross: num('input-other-gross', 0)
     };
 }
 
@@ -1022,26 +1284,23 @@ function _calculate() {
     const options = readCurrentOptionsFromUI();
     currentState.salary = options.salary;
     currentState.bonusPercent = options.bonusPercent;
-    currentState.taxDeduction = options.taxDeduction;
-    currentState.alimony = options.alimony;
     currentState.joint = options.joint;
     currentState.jointPercent = options.jointPercent;
     currentState.shiftRate = options.shiftRate;
     savePersistentState();
 
     const hours = readCurrentHoursFromUI();
-    const unionFee = !!document.getElementById('union-fee-toggle')?.checked;
-
-    const result = computeMonthPayroll(currentState.selectedMonth, hours, { ...options, unionFee });
+    const result = computeMonthPayroll(currentState.selectedMonth, hours, options);
     currentState.lastNet = result.totalNet;
+    currentState.lastResult = result;
 
-    // Расходы активные в выбранном месяце
     const activeExpenses = currentState.expenses.filter(checkIsActive);
     const totalExpenses = activeExpenses.reduce((sum, exp) => sum + exp.amount, 0);
     const expenseRatio = result.totalNet > 0 ? (totalExpenses / result.totalNet) : 0;
     const isCritical = expenseRatio > 0.85;
     const freeBalance = result.totalNet - totalExpenses;
 
+    renderCustomDeductions(result.deductionAmountMap);
     updateDisplay(result, { totalExpenses, expenseRatio, isCritical, freeBalance });
     calculateYearlyProjection(options);
 }
@@ -1068,13 +1327,13 @@ function updateDisplay(r, budget) {
         rows.push(renderRow(t('row_basic'), r.basicPay, `${r.workHoursClean}${hUnit} × ${rateStr}`));
 
         if (r.holidayTotal > 0) {
-            rows.push(renderRow(t('row_holiday'), r.holidayTotal, `${r.holidayHours}${hUnit} × ${rateStr} × 1.5`));
+            rows.push(renderRow(`${t('row_holiday')} (${r.rates.holidayMult}×)`, r.holidayTotal, `${r.holidayHours}${hUnit} × ${rateStr} × ${r.rates.holidayMult}`));
         }
         if (r.nightPay > 0) {
-            rows.push(renderRow(t('row_night'), r.nightPay, `${r.nightHours}${hUnit} × ${rateStr} × 0.5`));
+            rows.push(renderRow(`${t('row_night')} (+${r.rates.nightPct}%)`, r.nightPay, `${r.nightHours}${hUnit} × ${rateStr} × ${r.rates.nightPct}%`));
         }
         if (r.overtimePay > 0) {
-            rows.push(renderRow(t('row_overtime'), r.overtimePay, `${r.overtimeHours}${hUnit} × ${rateStr} × 1.5`));
+            rows.push(renderRow(`${t('row_overtime')} (${r.rates.overtimeMult}×)`, r.overtimePay, `${r.overtimeHours}${hUnit} × ${rateStr} × ${r.rates.overtimeMult}`));
         }
         if (r.trainingPay > 0) {
             rows.push(renderRow(t('row_training'), r.trainingPay, `${r.trainingHours}${hUnit} × ${rateStr}`));
@@ -1111,24 +1370,23 @@ function updateDisplay(r, budget) {
     const detailedTaxes = document.getElementById('detailed-taxes');
     if (detailedTaxes) {
         const ipnFormula = r.appliedDeduction > 0
-            ? `(${Math.round(r.totalGross - r.opv - r.vosms).toLocaleString('ru-RU')} − ${r.appliedDeduction.toLocaleString('ru-RU')}) × 10%`
-            : `${Math.round(r.totalGross - r.opv - r.vosms).toLocaleString('ru-RU')} × 10%`;
+            ? `(${Math.round(r.totalGross - r.opv - r.vosms).toLocaleString('ru-RU')} − ${r.appliedDeduction.toLocaleString('ru-RU')}) × ${r.rates.ipnRate}%`
+            : `${Math.round(r.totalGross - r.opv - r.vosms).toLocaleString('ru-RU')} × ${r.rates.ipnRate}%`;
 
-        const taxRows = [
-            renderRow(t('tax_opv'), r.opv, r.opvCapped ? t('formula_cap_opv') : 'Gross × 10%'),
-            renderRow(t('tax_vosms'), r.vosms, r.vosmsCapped ? t('formula_cap_vosms') : 'Gross × 2%'),
-            renderRow(t('tax_ipn'), r.ipn, ipnFormula)
-        ];
+        const taxRows = [];
+        if (r.rates.opvRate > 0 || r.opv > 0) {
+            taxRows.push(renderRow(`${t('tax_opv')} (${r.rates.opvRate}%)`, r.opv, r.opvCapped ? t('formula_cap_opv') : `Gross × ${r.rates.opvRate}%`));
+        }
+        if (r.rates.vosmsRate > 0 || r.vosms > 0) {
+            taxRows.push(renderRow(`${t('tax_vosms')} (${r.rates.vosmsRate}%)`, r.vosms, r.vosmsCapped ? t('formula_cap_vosms') : `Gross × ${r.rates.vosmsRate}%`));
+        }
+        if (r.rates.ipnRate > 0 || r.ipn > 0) {
+            taxRows.push(renderRow(`${t('tax_ipn')} (${r.rates.ipnRate}%)`, r.ipn, ipnFormula));
+        }
 
-        if (r.unionFee > 0) {
-            taxRows.push(renderRow(t('tax_union'), r.unionFee, 'Gross × 1%'));
-        }
-        if (r.alimonyAmount > 0) {
-            taxRows.push(renderRow(t('tax_alimony'), r.alimonyAmount, `Net × ${r.alimonyPercent}%`));
-        }
-        if (r.otherDeduct > 0) {
-            taxRows.push(renderRow(t('tax_other_deduct'), r.otherDeduct, t('formula_manual')));
-        }
+        r.deductionBreakdown.forEach(item => {
+            taxRows.push(renderRow(escapeHtml(item.label), item.amount, item.formula));
+        });
 
         taxRows.push(renderRow(t('row_total_net'), r.totalNet, '', true));
         detailedTaxes.innerHTML = taxRows.join('');
@@ -1164,8 +1422,7 @@ function calculateYearlyProjection(optionsArg) {
         const hoursData = (m === currentState.selectedMonth)
             ? readCurrentHoursFromUI()
             : getMonthHours(currentState.workMode, m, true);
-        const unionFee = getUnionStateForMonth(m);
-        const res = computeMonthPayroll(m, hoursData, { ...options, unionFee });
+        const res = computeMonthPayroll(m, hoursData, options);
         totalYearNet += res.totalNet;
         totalYearTax += res.totalTaxes;
         monthlyData.push(res.totalNet);
@@ -1374,11 +1631,11 @@ function animateValue(id, value) {
 }
 
 function saveExpenses() {
-    localStorage.setItem('shiftcalc_expenses', JSON.stringify(currentState.expenses));
+    localStorage.setItem('tabys_expenses', JSON.stringify(currentState.expenses));
 }
 
 function loadExpenses() {
-    const saved = localStorage.getItem('shiftcalc_expenses');
+    const saved = localStorage.getItem('tabys_expenses') || localStorage.getItem('shiftcalc_expenses');
     if (saved) {
         currentState.expenses = safeJsonParse(saved, []);
         renderExpenses();
