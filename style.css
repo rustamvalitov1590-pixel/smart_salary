@@ -12,6 +12,9 @@
     --accent-active: #10b981;
     --border-light: rgba(255, 255, 255, 0.5);
     --border-soft: rgba(0, 0, 0, 0.05);
+    --border-color: rgba(15, 23, 42, 0.08);
+    --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+    --transition: all 0.25s ease;
     --shadow-premium: 0 10px 30px -5px rgba(0, 0, 0, 0.04), 0 4px 10px -2px rgba(0, 0, 0, 0.02);
     --radius-lg: 24px;
     --radius-md: 16px;
@@ -1424,3 +1427,92 @@ input:focus, select:focus {
     color: var(--text-muted);
     margin-top: 14px;
 }
+
+/* Work Mode Toggle & Universal Calculator Helpers */
+.mode-toggle-group {
+    grid-template-columns: 1fr 1fr;
+    margin-bottom: 8px;
+}
+
+.field-hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    line-height: 1.4;
+}
+
+.expandable-box {
+    padding: 14px;
+    background: rgba(15, 23, 42, 0.025);
+    border-radius: 12px;
+    margin-top: 8px;
+    margin-bottom: 10px;
+    border: 1px dashed var(--border-color);
+    overflow: hidden;
+}
+
+.subsection-divider {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin: 16px 0 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-color);
+}
+
+.breakdown-row.breakdown-total {
+    border-top: 1px solid var(--border-color);
+    margin-top: 6px;
+    padding-top: 16px;
+}
+
+.breakdown-row.breakdown-total .breakdown-label,
+.breakdown-row.breakdown-total .breakdown-value {
+    font-weight: 800;
+    color: var(--accent-emerald);
+}
+
+.dash-card.highlight {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    color: #fff;
+    border: 1px solid rgba(16, 185, 129, 0.28);
+}
+
+.dash-card.highlight .dash-label {
+    color: #34d399;
+    opacity: 1;
+}
+
+.dash-card.highlight .dash-sub {
+    opacity: 0.75;
+}
+
+.chart-bar.active-month {
+    background: #0f172a;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.25);
+}
+
+.footer-donate {
+    text-align: center;
+    margin-top: 10px;
+    margin-bottom: 16px;
+}
+
+.footer-donate-btn {
+    background: rgba(16, 185, 129, 0.1);
+    color: #059669;
+    border: 1px solid rgba(16, 185, 129, 0.25);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.footer-donate-btn:hover {
+    background: rgba(16, 185, 129, 0.18);
+}
+
