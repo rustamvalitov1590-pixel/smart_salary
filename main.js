@@ -145,10 +145,35 @@ const TRANSLATIONS = {
         label_night: "Ночные часы (ч)",
         label_overtime: "Сверхурочные (ч)",
         label_training: "Обучение / командировка (ч)",
-        shift_extra_title: "Параметры вахты",
-        label_road: "Часы в пути (ч)",
+        shift_extra_title: "Параметры вахты (ст. 135 ТК РК)",
+        shift_allow_block_title: "Вахтовая надбавка / суточные / полевое довольствие",
+        label_shift_allow_mode: "Способ расчёта",
+        shift_mode_fixed_day: "Фикс. за день (₸/день)",
+        shift_mode_mrp_day: "В МРП за день (2027: 4 693 ₸)",
+        shift_mode_pct_base: "% от основной оплаты",
         label_shift_days: "Дней на вахте",
         label_shift_rate: "Вахтовая надбавка / суточные (₸/день)",
+        label_shift_rate_mrp: "Ставка в день (МРП)",
+        label_shift_rate_pct: "Процент надбавки (%)",
+        label_shift_tax_free: "Не облагается налогами (суточные / полевое довольствие)",
+        badge_tax_free: "Без налогов",
+        road_block_title: "Время в пути (дорога на вахту и обратно)",
+        label_road: "Часы в пути (ч)",
+        label_road_pay_mode: "Оплата дороги",
+        road_mode_hourly: "По часовой ставке (× коэфф.)",
+        road_mode_fixed_hour: "Фикс. ставка за час (₸/ч)",
+        road_mode_fixed_month: "Фикс. сумма за месяц (₸)",
+        road_mode_unpaid: "Не оплачивается",
+        label_road_mult: "Коэффициент ставки (×)",
+        label_road_fixed_hour: "Ставка за час дороги (₸/ч)",
+        label_road_fixed_month: "Фикс. сумма за дорогу (₸)",
+        label_road_in_bonus: "Учитывать в базе премии",
+        sidebar_tagline: "Универсальный расчёт",
+        nav_short_dashboard: "Обзор",
+        nav_short_calc: "Расчёт",
+        nav_short_yearly: "Год",
+        nav_short_details: "Детали",
+        nav_short_expenses: "Бюджет",
         card_custom_allowances: "Доплаты и премии компании",
         allowances_hint: "Добавьте постоянные доплаты (каждый месяц) или календарные премии (например, в марте / октябре / декабре) — они автоматически войдут в годовой расчёт.",
         label_allow_name: "Название (необязательно)",
@@ -429,10 +454,35 @@ const TRANSLATIONS = {
         label_night: "Түнгі сағаттар (сағ)",
         label_overtime: "Үстеме жұмыс сағаттары (сағ)",
         label_training: "Оқу / іссапар (сағ)",
-        shift_extra_title: "Вахта параметрлері",
-        label_road: "Жолдағы сағаттар (сағ)",
+        shift_extra_title: "Вахта параметрлері (ҚР ЕК 135-бап)",
+        shift_allow_block_title: "Вахталық үстеме / тәуліктік / далалық үлестеме",
+        label_shift_allow_mode: "Есептеу тәсілі",
+        shift_mode_fixed_day: "Күндік тұрақты (₸/күн)",
+        shift_mode_mrp_day: "Күніне АЕК-пен (2027: 4 693 ₸)",
+        shift_mode_pct_base: "Негізгі төлемнен %",
         label_shift_days: "Вахтадағы күндер",
         label_shift_rate: "Вахталық үстеме / тәуліктік (₸/күн)",
+        label_shift_rate_mrp: "Күндік мөлшерлеме (АЕК)",
+        label_shift_rate_pct: "Үстеме пайызы (%)",
+        label_shift_tax_free: "Салық салынбайды (тәуліктік / далалық үлестеме)",
+        badge_tax_free: "Салықсыз",
+        road_block_title: "Жолдағы уақыт (вахтаға бару және қайту)",
+        label_road: "Жолдағы сағаттар (сағ)",
+        label_road_pay_mode: "Жол ақысы",
+        road_mode_hourly: "Сағаттық мөлшерлеме (× коэфф.)",
+        road_mode_fixed_hour: "Сағатына тұрақты (₸/сағ)",
+        road_mode_fixed_month: "Айына тұрақты сома (₸)",
+        road_mode_unpaid: "Төленбейді",
+        label_road_mult: "Мөлшерлеме коэффициенті (×)",
+        label_road_fixed_hour: "Жол сағатының мөлшерлемесі (₸/сағ)",
+        label_road_fixed_month: "Жолға тұрақты сома (₸)",
+        label_road_in_bonus: "Сыйлықақы базасында ескеру",
+        sidebar_tagline: "Әмбебап есептегіш",
+        nav_short_dashboard: "Шолу",
+        nav_short_calc: "Есеп",
+        nav_short_yearly: "Жыл",
+        nav_short_details: "Толық",
+        nav_short_expenses: "Бюджет",
         card_custom_allowances: "Компания үстемелері мен сыйлықақылары",
         allowances_hint: "Тұрақты (ай сайын) немесе күнтізбелік сыйлықақыларды (мысалы, наурыз / қазан / желтоқсан) қосыңыз — олар жылдық есепке автоматты түрде кіреді.",
         label_allow_name: "Атауы (міндетті емес)",
@@ -640,8 +690,18 @@ if (localStorage.getItem('tabys_tax_year') !== String(CALC_YEAR)) {
     localStorage.setItem('tabys_rates', JSON.stringify(initialRates));
 }
 
+const DEFAULT_SHIFT_SETTINGS = {
+    allowanceMode: 'fixed_day',
+    allowanceTaxFree: false,
+    roadMode: 'hourly_mult',
+    roadMult: 1.0,
+    roadFixed: 0,
+    roadInBonus: false
+};
+
 let currentState = {
     lang: localStorage.getItem('tabys_lang') || localStorage.getItem('selected_lang') || 'ru',
+    activeTab: 'dashboard',
     workMode: (localStorage.getItem('tabys_workMode') || localStorage.getItem('workMode')) === 'shift' ? 'shift' : 'office',
     salary: parseFloat(localStorage.getItem('tabys_salary') || localStorage.getItem('salary')) || 500000,
     bonusPercent: parseFloat(localStorage.getItem('tabys_bonusPercent') || localStorage.getItem('bonusPercent')) || 0,
@@ -649,6 +709,7 @@ let currentState = {
     jointPercent: parseFloat(localStorage.getItem('tabys_jointPercent') || localStorage.getItem('jointPercent')) || 30,
     jointHours: parseFloat(localStorage.getItem('tabys_jointHours')) || 0,
     shiftRate: parseFloat(localStorage.getItem('tabys_shiftRate') || localStorage.getItem('shiftRate')) || 0,
+    shiftSettings: { ...DEFAULT_SHIFT_SETTINGS, ...(safeJsonParse(localStorage.getItem('tabys_shift_settings'), null) || {}) },
     rates: initialRates,
     customAllowances: safeJsonParse(localStorage.getItem('tabys_custom_allowances'), []),
     customDeductions: safeJsonParse(localStorage.getItem('tabys_custom_deductions'), []),
@@ -676,6 +737,7 @@ function savePersistentState() {
     localStorage.setItem('tabys_jointPercent', currentState.jointPercent);
     localStorage.setItem('tabys_jointHours', currentState.jointHours || 0);
     localStorage.setItem('tabys_shiftRate', currentState.shiftRate);
+    localStorage.setItem('tabys_shift_settings', JSON.stringify(currentState.shiftSettings));
     localStorage.setItem('tabys_rates', JSON.stringify(currentState.rates));
     localStorage.setItem('tabys_custom_allowances', JSON.stringify(currentState.customAllowances));
     localStorage.setItem('tabys_custom_deductions', JSON.stringify(currentState.customDeductions));
@@ -693,9 +755,11 @@ function changeLanguage(lang) {
     localStorage.setItem('tabys_lang', lang);
     updateLangButtons();
     updateUIStrings();
+    updateActiveTabTitle();
     renderMonthDropdown();
     renderAllowanceScheduleDropdown();
     updateWorkModeUI();
+    updateShiftSettingsUI();
     renderCustomAllowances(currentState.lastResult ? currentState.lastResult.allowanceAmountMap : {});
     renderCustomDeductions(currentState.lastResult ? currentState.lastResult.deductionAmountMap : {});
     renderExpenses();
@@ -705,9 +769,14 @@ function changeLanguage(lang) {
 }
 
 function updateLangButtons() {
-    document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
-    const activeBtn = document.getElementById(`lang-${currentState.lang}`);
-    if (activeBtn) activeBtn.classList.add('active');
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+        const btnLang = btn.getAttribute('data-lang');
+        if (btnLang) {
+            btn.classList.toggle('active', btnLang === currentState.lang);
+        } else {
+            btn.classList.toggle('active', btn.id === `lang-${currentState.lang}`);
+        }
+    });
 }
 
 function updateUIStrings() {
@@ -739,10 +808,12 @@ document.addEventListener('DOMContentLoaded', () => {
     initYearlyDropzone();
     updateLangButtons();
     updateUIStrings();
+    updateActiveTabTitle();
     renderMonthDropdown();
     renderAllowanceScheduleDropdown();
     updateWorkModeUI();
     loadRatesToUI();
+    loadShiftSettingsToUI();
     loadMonthFieldsToUI();
     _calculate();
     renderYearlyTable();
@@ -836,7 +907,7 @@ function hidePreloader() {
     };
 
     if (workspace) {
-        workspace.style.display = 'block';
+        workspace.classList.add('workspace-ready');
         workspace.style.opacity = '1';
         _calculate();
     }
@@ -916,6 +987,79 @@ function resetRatesToDefault() {
     loadRatesToUI();
     savePersistentState();
     _calculate();
+}
+
+// =====================================================
+// UNIVERSAL SHIFT ALLOWANCE & TRAVEL TIME SETTINGS
+// =====================================================
+function loadShiftSettingsToUI() {
+    const s = currentState.shiftSettings || { ...DEFAULT_SHIFT_SETTINGS };
+    const modeEl = document.getElementById('shift-allowance-mode');
+    if (modeEl) modeEl.value = s.allowanceMode || 'fixed_day';
+    const taxEl = document.getElementById('shift-allowance-tax-free');
+    if (taxEl) taxEl.checked = !!s.allowanceTaxFree;
+
+    const roadModeEl = document.getElementById('road-pay-mode');
+    if (roadModeEl) roadModeEl.value = s.roadMode || 'hourly_mult';
+    const roadMultEl = document.getElementById('road-pay-mult');
+    if (roadMultEl) roadMultEl.value = s.roadMult !== undefined ? s.roadMult : 1;
+    const roadFixedEl = document.getElementById('road-pay-fixed');
+    if (roadFixedEl) roadFixedEl.value = s.roadFixed || '';
+    const roadBonusEl = document.getElementById('road-in-bonus');
+    if (roadBonusEl) roadBonusEl.checked = !!s.roadInBonus;
+
+    updateShiftSettingsUI();
+}
+
+function updateShiftSettingsUI() {
+    const s = currentState.shiftSettings || DEFAULT_SHIFT_SETTINGS;
+    const rateLabel = document.getElementById('shift-rate-label');
+    if (rateLabel) {
+        const key = s.allowanceMode === 'mrp_day'
+            ? 'label_shift_rate_mrp'
+            : s.allowanceMode === 'pct_base'
+                ? 'label_shift_rate_pct'
+                : 'label_shift_rate';
+        rateLabel.setAttribute('data-i18n', key);
+        rateLabel.innerText = t(key);
+    }
+
+    const multField = document.getElementById('road-mult-field');
+    const fixedField = document.getElementById('road-fixed-field');
+    const fixedLabel = document.getElementById('road-fixed-label');
+    const extraRow = document.getElementById('road-extra-row');
+    const isUnpaid = s.roadMode === 'unpaid';
+
+    if (extraRow) extraRow.style.display = isUnpaid ? 'none' : '';
+    if (multField) multField.style.display = s.roadMode === 'hourly_mult' ? 'block' : 'none';
+    if (fixedField) fixedField.style.display = (s.roadMode === 'fixed_hour' || s.roadMode === 'fixed_month') ? 'block' : 'none';
+    if (fixedLabel) {
+        const key = s.roadMode === 'fixed_month' ? 'label_road_fixed_month' : 'label_road_fixed_hour';
+        fixedLabel.setAttribute('data-i18n', key);
+        fixedLabel.innerText = t(key);
+    }
+}
+
+function onShiftSettingsChange() {
+    const num = (id, def = 0) => {
+        const el = document.getElementById(id);
+        if (!el || el.value === '') return def;
+        const v = parseFloat(el.value);
+        return isNaN(v) ? def : Math.max(0, v);
+    };
+
+    currentState.shiftSettings = {
+        allowanceMode: document.getElementById('shift-allowance-mode')?.value || 'fixed_day',
+        allowanceTaxFree: !!document.getElementById('shift-allowance-tax-free')?.checked,
+        roadMode: document.getElementById('road-pay-mode')?.value || 'hourly_mult',
+        roadMult: num('road-pay-mult', 1),
+        roadFixed: num('road-pay-fixed', 0),
+        roadInBonus: !!document.getElementById('road-in-bonus')?.checked
+    };
+
+    updateShiftSettingsUI();
+    savePersistentState();
+    calculate();
 }
 
 // =====================================================
@@ -1666,16 +1810,63 @@ function computeMonthPayroll(monthIdx, hoursData, options) {
     const overtimePay = overtimeHours * R * overtimeMult;
     const trainingPay = trainingHours * R;
 
+    const isShift = options.workMode === 'shift';
+    const ss = { ...DEFAULT_SHIFT_SETTINGS, ...(options.shiftSettings || {}) };
+
+    // ВРЕМЯ В ПУТИ (универсальные режимы: по ставке × коэфф., фикс ₸/ч, фикс ₸/мес или не оплачивается)
+    const roadHours = isShift ? Math.max(0, hoursData.road || 0) : 0;
+    let roadPay = 0;
+    let roadFormula = '';
+    if (isShift) {
+        if (ss.roadMode === 'unpaid') {
+            roadPay = 0;
+        } else if (ss.roadMode === 'fixed_hour') {
+            const rate = Math.max(0, ss.roadFixed || 0);
+            roadPay = roadHours * rate;
+            if (roadPay > 0) roadFormula = `${roadHours}${t('formula_hours_unit')} × ${Math.round(rate).toLocaleString('ru-RU')} ${t('formula_rate_unit')}`;
+        } else if (ss.roadMode === 'fixed_month') {
+            roadPay = Math.max(0, ss.roadFixed || 0);
+            if (roadPay > 0) roadFormula = t('formula_fixed');
+        } else {
+            const mult = Math.max(0, ss.roadMult !== undefined ? ss.roadMult : 1);
+            roadPay = roadHours * R * mult;
+            if (roadPay > 0) {
+                roadFormula = mult === 1
+                    ? `${roadHours}${t('formula_hours_unit')} × ${Math.round(R).toLocaleString('ru-RU')} ${t('formula_rate_unit')}`
+                    : `${roadHours}${t('formula_hours_unit')} × ${Math.round(R).toLocaleString('ru-RU')} × ${mult}`;
+            }
+        }
+    }
+
     const bonusPercent = Math.max(0, options.bonusPercent || 0);
-    const bonusBase = basicPay + holidayBase + nightPay;
+    const bonusBase = basicPay + holidayBase + nightPay + (isShift && ss.roadInBonus ? roadPay : 0);
     const bonusPay = bonusPercent > 0 ? bonusBase * (bonusPercent / 100) : 0;
 
-    const isShift = options.workMode === 'shift';
-    const roadHours = isShift ? Math.max(0, hoursData.road || 0) : 0;
-    const roadPay = roadHours * R;
+    // ВАХТОВАЯ НАДБАВКА / СУТОЧНЫЕ / ПОЛЕВОЕ ДОВОЛЬСТВИЕ (универсальные режимы + опция «Без налогов»)
     const shiftDays = isShift ? Math.max(0, hoursData.shiftDays || 0) : 0;
     const shiftRate = isShift ? Math.max(0, options.shiftRate || 0) : 0;
-    const shiftAllowance = shiftDays * shiftRate;
+    const shiftTaxFree = isShift && !!ss.allowanceTaxFree;
+    let shiftAllowance = 0;
+    let shiftFormula = '';
+    if (isShift && shiftRate > 0) {
+        if (ss.allowanceMode === 'mrp_day') {
+            const dayRate = shiftRate * CONFIG.MRP_2027;
+            shiftAllowance = shiftDays * dayRate;
+            if (shiftAllowance > 0) {
+                shiftFormula = `${shiftDays} ${t('formula_days_unit')} × ${shiftRate} МРП (${Math.round(dayRate).toLocaleString('ru-RU')} ₸)`;
+            }
+        } else if (ss.allowanceMode === 'pct_base') {
+            shiftAllowance = basicPay * (shiftRate / 100);
+            if (shiftAllowance > 0) {
+                shiftFormula = `${Math.round(basicPay).toLocaleString('ru-RU')} ₸ × ${shiftRate}%`;
+            }
+        } else {
+            shiftAllowance = shiftDays * shiftRate;
+            if (shiftAllowance > 0) {
+                shiftFormula = `${shiftDays} ${t('formula_days_unit')} × ${shiftRate.toLocaleString('ru-RU')} ₸`;
+            }
+        }
+    }
 
     // Дополнительная надбавка (%) — по часам, периоду дат или за весь месяц
     let jointPay = 0;
@@ -1828,18 +2019,21 @@ function computeMonthPayroll(monthIdx, hoursData, options) {
         bonusPay + roadPay + shiftAllowance + jointPay +
         vacationPay + resortAllowance + sickPay + totalCustomAllowances + otherGross;
 
+    // Облагаемая база (исключает необлагаемые суточные/полевое довольствие, если включена галочка)
+    const taxableGross = Math.max(0, totalGross - (shiftTaxFree ? shiftAllowance : 0));
+
     // НАЛОГИ РК 2027
     const opvCapIncome = CONFIG.OPV_MAX_MZP * CONFIG.MZP_2027;     // 5 500 000 ₸
     const vosmsCapIncome = CONFIG.VOSMS_MAX_MZP * CONFIG.MZP_2027; // 2 200 000 ₸
 
-    const opvBase = rates.applyCaps ? Math.min(totalGross, opvCapIncome) : totalGross;
+    const opvBase = rates.applyCaps ? Math.min(taxableGross, opvCapIncome) : taxableGross;
     const opv = Math.round(opvBase * (Math.max(0, rates.opvRate) / 100));
 
-    const vosmsBase = rates.applyCaps ? Math.min(totalGross, vosmsCapIncome) : totalGross;
+    const vosmsBase = rates.applyCaps ? Math.min(taxableGross, vosmsCapIncome) : taxableGross;
     const vosms = Math.round(vosmsBase * (Math.max(0, rates.vosmsRate) / 100));
 
     const appliedDeduction = rates.applyDeduction ? Math.max(0, rates.taxDeductionAmount) : 0;
-    const taxableIncome = Math.max(0, totalGross - opv - vosms - appliedDeduction);
+    const taxableIncome = Math.max(0, taxableGross - opv - vosms - appliedDeduction);
     const ipn = Math.round(taxableIncome * (Math.max(0, rates.ipnRate) / 100));
 
     const totalTaxes = opv + vosms + ipn;
@@ -1855,7 +2049,7 @@ function computeMonthPayroll(monthIdx, hoursData, options) {
         let amount = 0;
         let formula = '';
         if (d.type === 'percent_gross') {
-            amount = Math.round(totalGross * (Math.max(0, d.value) / 100));
+            amount = Math.round(taxableGross * (Math.max(0, d.value) / 100));
             formula = `Gross × ${d.value}%`;
         } else if (d.type === 'percent_net') {
             amount = Math.round(netAfterTaxes * (Math.max(0, d.value) / 100));
@@ -1907,6 +2101,7 @@ function computeMonthPayroll(monthIdx, hoursData, options) {
         roadHours,
         shiftDays,
         shiftRate,
+        shiftTaxFree,
         bonusPercent,
         bonusBase,
         basicPay,
@@ -1917,7 +2112,9 @@ function computeMonthPayroll(monthIdx, hoursData, options) {
         trainingPay,
         bonusPay,
         roadPay,
+        roadFormula,
         shiftAllowance,
+        shiftFormula,
         jointPay,
         jointFormula,
         vacationPay,
@@ -1932,10 +2129,11 @@ function computeMonthPayroll(monthIdx, hoursData, options) {
         totalCustomAllowances,
         otherGross,
         totalGross,
+        taxableGross,
         opv,
-        opvCapped: rates.applyCaps && totalGross > opvCapIncome,
+        opvCapped: rates.applyCaps && taxableGross > opvCapIncome,
         vosms,
-        vosmsCapped: rates.applyCaps && totalGross > vosmsCapIncome,
+        vosmsCapped: rates.applyCaps && taxableGross > vosmsCapIncome,
         appliedDeduction,
         taxableIncome,
         ipn,
@@ -1956,6 +2154,7 @@ function readCurrentOptionsFromUI() {
         salary: parseFloat(document.getElementById('base-salary')?.value) || 0,
         bonusPercent: parseFloat(document.getElementById('bonus-percent')?.value) || 0,
         rates: currentState.rates,
+        shiftSettings: currentState.shiftSettings,
         customAllowances: currentState.customAllowances,
         customDeductions: currentState.customDeductions,
         joint: !!document.getElementById('joint-role')?.checked,
@@ -2068,6 +2267,17 @@ function updateDisplay(r, budget) {
     animateValue('res-free-balance', budget.freeBalance);
     animateValue('res-total-expenses', budget.totalExpenses);
 
+    // Live desktop sidebar & topbar status sync
+    const months = TRANSLATIONS[currentState.lang].months;
+    const monthName = months[r.monthIdx] || '';
+    const modeLabel = r.workMode === 'shift' ? t('mode_shift') : t('mode_office');
+    const sbNet = document.getElementById('sidebar-net-val');
+    if (sbNet) sbNet.textContent = formatCurrency(r.totalNet);
+    const sbMeta = document.getElementById('sidebar-meta-label');
+    if (sbMeta) sbMeta.textContent = `${monthName} • ${modeLabel}`;
+    const tbMode = document.getElementById('topbar-mode-text');
+    if (tbMode) tbMode.textContent = `${modeLabel} • ${monthName} ${CALC_YEAR}`;
+
     // Стоимость 1 часа и 1 дня на руки (Обзор + Детализация)
     const hourStr = formatCurrency(r.netPerHour);
     const dayStr = formatCurrency(r.netPerDay);
@@ -2113,10 +2323,13 @@ function updateDisplay(r, budget) {
             rows.push(renderRow(`${t('row_bonus')} (${r.bonusPercent}%)`, r.bonusPay, `${Math.round(r.bonusBase).toLocaleString('ru-RU')} ₸ × ${r.bonusPercent}%`));
         }
         if (r.roadPay > 0) {
-            rows.push(renderRow(t('row_road'), r.roadPay, `${r.roadHours}${hUnit} × ${rateStr}`));
+            rows.push(renderRow(t('row_road'), r.roadPay, r.roadFormula || `${r.roadHours}${hUnit} × ${rateStr}`));
         }
         if (r.shiftAllowance > 0) {
-            rows.push(renderRow(t('row_shift'), r.shiftAllowance, `${r.shiftDays} ${t('formula_days_unit')} × ${r.shiftRate.toLocaleString('ru-RU')} ₸`));
+            const shiftLabel = r.shiftTaxFree
+                ? `${t('row_shift')} <span class="schedule-pill">${t('badge_tax_free')}</span>`
+                : t('row_shift');
+            rows.push(renderRow(shiftLabel, r.shiftAllowance, r.shiftFormula || `${r.shiftDays} ${t('formula_days_unit')} × ${r.shiftRate.toLocaleString('ru-RU')} ₸`));
         }
         if (r.jointPay > 0) {
             rows.push(renderRow(t('row_joint'), r.jointPay, r.jointFormula));
@@ -2145,16 +2358,17 @@ function updateDisplay(r, budget) {
 
     const detailedTaxes = document.getElementById('detailed-taxes');
     if (detailedTaxes) {
+        const taxGrossBase = r.taxableGross !== undefined ? r.taxableGross : r.totalGross;
         const ipnFormula = r.appliedDeduction > 0
-            ? `(${Math.round(r.totalGross - r.opv - r.vosms).toLocaleString('ru-RU')} − ${r.appliedDeduction.toLocaleString('ru-RU')}) × ${r.rates.ipnRate}%`
-            : `${Math.round(r.totalGross - r.opv - r.vosms).toLocaleString('ru-RU')} × ${r.rates.ipnRate}%`;
+            ? `(${Math.round(taxGrossBase - r.opv - r.vosms).toLocaleString('ru-RU')} − ${r.appliedDeduction.toLocaleString('ru-RU')}) × ${r.rates.ipnRate}%`
+            : `${Math.round(taxGrossBase - r.opv - r.vosms).toLocaleString('ru-RU')} × ${r.rates.ipnRate}%`;
 
         const taxRows = [];
         if (r.rates.opvRate > 0 || r.opv > 0) {
-            taxRows.push(renderRow(`${t('tax_opv')} (${r.rates.opvRate}%)`, r.opv, r.opvCapped ? t('formula_cap_opv') : `Gross × ${r.rates.opvRate}%`));
+            taxRows.push(renderRow(`${t('tax_opv')} (${r.rates.opvRate}%)`, r.opv, r.opvCapped ? t('formula_cap_opv') : `${Math.round(taxGrossBase).toLocaleString('ru-RU')} ₸ × ${r.rates.opvRate}%`));
         }
         if (r.rates.vosmsRate > 0 || r.vosms > 0) {
-            taxRows.push(renderRow(`${t('tax_vosms')} (${r.rates.vosmsRate}%)`, r.vosms, r.vosmsCapped ? t('formula_cap_vosms') : `Gross × ${r.rates.vosmsRate}%`));
+            taxRows.push(renderRow(`${t('tax_vosms')} (${r.rates.vosmsRate}%)`, r.vosms, r.vosmsCapped ? t('formula_cap_vosms') : `${Math.round(taxGrossBase).toLocaleString('ru-RU')} ₸ × ${r.rates.vosmsRate}%`));
         }
         if (r.rates.ipnRate > 0 || r.ipn > 0) {
             taxRows.push(renderRow(`${t('tax_ipn')} (${r.rates.ipnRate}%)`, r.ipn, ipnFormula));
@@ -2667,8 +2881,8 @@ function collectPayslipLines(r) {
     if (r.overtimePay > 0) earnings.push({ label: `${t('row_overtime')} (${r.rates.overtimeMult}×)`, formula: `${r.overtimeHours}${hUnit}`, value: r.overtimePay });
     if (r.trainingPay > 0) earnings.push({ label: t('row_training'), formula: `${r.trainingHours}${hUnit}`, value: r.trainingPay });
     if (r.bonusPay > 0) earnings.push({ label: `${t('row_bonus')} (${r.bonusPercent}%)`, formula: `${r.bonusPercent}%`, value: r.bonusPay });
-    if (r.roadPay > 0) earnings.push({ label: t('row_road'), formula: `${r.roadHours}${hUnit}`, value: r.roadPay });
-    if (r.shiftAllowance > 0) earnings.push({ label: t('row_shift'), formula: `${r.shiftDays} ${t('formula_days_unit')} × ${r.shiftRate}`, value: r.shiftAllowance });
+    if (r.roadPay > 0) earnings.push({ label: t('row_road'), formula: r.roadFormula || `${r.roadHours}${hUnit}`, value: r.roadPay });
+    if (r.shiftAllowance > 0) earnings.push({ label: r.shiftTaxFree ? `${t('row_shift')} (${t('badge_tax_free')})` : t('row_shift'), formula: r.shiftFormula || `${r.shiftDays} ${t('formula_days_unit')} × ${r.shiftRate}`, value: r.shiftAllowance });
     if (r.jointPay > 0) earnings.push({ label: t('row_joint'), formula: r.jointFormula, value: r.jointPay });
     if (r.vacationPay > 0) earnings.push({ label: t('row_vacation_pay'), formula: r.vacationFormula, value: r.vacationPay });
     if (r.resortAllowance > 0) earnings.push({ label: t('row_resort'), formula: r.resortFormula, value: r.resortAllowance });
@@ -2988,15 +3202,42 @@ function renderGoals(freeBalance) {
 // =====================================================
 // TABS, MODALS, DONUT CHART & EXPENSES
 // =====================================================
+const TAB_TITLE_KEYS = {
+    dashboard: 'tab_dashboard',
+    calc: 'tab_calc',
+    yearly: 'tab_yearly',
+    details: 'tab_details',
+    expenses: 'tab_expenses'
+};
+
+function updateActiveTabTitle() {
+    const titleEl = document.getElementById('topbar-page-title');
+    if (!titleEl) return;
+    const key = TAB_TITLE_KEYS[currentState.activeTab] || 'tab_dashboard';
+    titleEl.setAttribute('data-i18n', key);
+    titleEl.innerText = t(key);
+}
+
 function switchTab(tabId, btn) {
-    document.querySelectorAll('.tab').forEach(tabEl => tabEl.classList.remove('active'));
-    if (btn) btn.classList.add('active');
+    currentState.activeTab = tabId;
+
+    document.querySelectorAll('.tab, .nav-item, .bnav-item').forEach(el => {
+        const elTab = el.getAttribute('data-tab');
+        if (elTab) {
+            el.classList.toggle('active', elTab === tabId);
+        } else {
+            el.classList.remove('active');
+        }
+    });
+    if (btn && !btn.getAttribute('data-tab')) btn.classList.add('active');
 
     const tabs = ['dashboard', 'calc', 'yearly', 'details', 'expenses'];
     tabs.forEach(tabName => {
         const el = document.getElementById(`tab-${tabName}`);
         if (el) el.style.display = (tabName === tabId) ? 'block' : 'none';
     });
+
+    updateActiveTabTitle();
 
     if (tabId === 'dashboard') calculateYearlyProjection();
     if (tabId === 'yearly') renderYearlyTable();
@@ -3005,13 +3246,14 @@ function switchTab(tabId, btn) {
         renderGoals(currentState.lastFreeBalance);
         updateDonutChart(currentState.lastNet, currentState.expenses.filter(checkIsActive).reduce((s, e) => s + e.amount, 0));
     }
+
+    if (typeof window !== 'undefined' && window.scrollTo) {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+    }
 }
 
 function openTabByName(tabId) {
-    const tabs = ['dashboard', 'calc', 'yearly', 'details', 'expenses'];
-    const idx = tabs.indexOf(tabId);
-    const btn = document.querySelectorAll('.tab')[idx];
-    switchTab(tabId, btn);
+    switchTab(tabId, null);
 }
 
 function toggleSection(checkboxId, boxId) {

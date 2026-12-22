@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <title>Tabys 2027 — Универсальный калькулятор дохода и бюджета</title>
     <meta name="description" content="Tabys 2027 — универсальный калькулятор зарплаты, отпускных, налогов РК 2027 и личных финансовых целей для офиса и вахты.">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f5f7fa">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
     <link rel="icon" type="image/png" href="favicon.png">
@@ -28,18 +29,15 @@
                             <stop offset="100%" stop-color="#4f46e5" stop-opacity="0.2"/>
                         </linearGradient>
                     </defs>
-                    <!-- Outer Orbital Track -->
                     <circle cx="74" cy="74" r="68" stroke="rgba(15,23,42,0.07)" stroke-width="1"/>
                     <g class="orbit-ring-outer">
                         <circle cx="74" cy="74" r="68" stroke="url(#orbitGrad1)" stroke-width="2" stroke-dasharray="68 42 18 42" stroke-linecap="round"/>
                         <circle cx="74" cy="6" r="3.5" fill="#4f46e5"/>
                     </g>
-                    <!-- Middle Precision Arc -->
                     <g class="orbit-ring-mid">
                         <circle cx="74" cy="74" r="54" stroke="url(#orbitGrad2)" stroke-width="2.2" stroke-dasharray="52 34 26 34" stroke-linecap="round"/>
                         <circle cx="128" cy="74" r="3" fill="#10b981"/>
                     </g>
-                    <!-- Inner Scanner Arc -->
                     <g class="orbit-ring-inner">
                         <circle cx="74" cy="74" r="40" stroke="rgba(79,70,229,0.28)" stroke-width="1.5" stroke-dasharray="22 18" stroke-linecap="round"/>
                     </g>
@@ -65,737 +63,908 @@
         </div>
     </div>
 
-    <!-- Donate QR Banner -->
+    <!-- Donate QR Top Banner -->
     <div id="donate-banner" class="donate-banner">
         <span class="donate-banner-text">
             <span data-i18n="donate_title">Угостить разработчика чаем ☕</span>
         </span>
-        <button class="donate-banner-btn" onclick="toggleDonateModal(true)" data-i18n="donate_banner_btn">Поддержать</button>
-        <button class="donate-banner-close" onclick="dismissDonateBanner()" aria-label="Закрыть">✕</button>
+        <button type="button" class="donate-banner-btn" onclick="toggleDonateModal(true)" data-i18n="donate_banner_btn">Поддержать</button>
+        <button type="button" class="donate-banner-close" onclick="dismissDonateBanner()" aria-label="Закрыть">✕</button>
     </div>
 
-    <div class="app-container" id="workspace">
-        <header class="app-header gsap-reveal">
-            <div class="header-top">
+    <!-- FULL-SCREEN RESPONSIVE APP SHELL -->
+    <div class="app-shell" id="workspace">
+        <!-- DESKTOP SIDEBAR (visible >= 1024px) -->
+        <aside class="app-sidebar" aria-label="Навигация">
+            <div class="sidebar-top">
                 <div class="brand-lockup">
                     <div class="brand-mark">₸</div>
-                    <h1 data-i18n="app_title">Tabys</h1>
-                    <span class="brand-pill">2027</span>
+                    <div class="brand-text-col">
+                        <div class="brand-title-row">
+                            <span class="brand-name" data-i18n="app_title">Tabys</span>
+                            <span class="brand-pill">2027</span>
+                        </div>
+                        <span class="brand-tagline" data-i18n="sidebar_tagline">Универсальный расчёт</span>
+                    </div>
                 </div>
-                <div class="lang-switcher">
-                    <button class="lang-btn active" id="lang-ru" onclick="changeLanguage('ru')">RU</button>
-                    <button class="lang-btn" id="lang-kk" onclick="changeLanguage('kk')">ҚАЗ</button>
+
+                <nav class="sidebar-nav">
+                    <button type="button" class="nav-item active" data-tab="dashboard" onclick="openTabByName('dashboard')">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+                        <span data-i18n="tab_dashboard">Обзор</span>
+                    </button>
+                    <button type="button" class="nav-item" data-tab="calc" onclick="openTabByName('calc')">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/><line x1="8" y1="19" x2="16" y2="19"/></svg>
+                        <span data-i18n="tab_calc">Калькулятор</span>
+                    </button>
+                    <button type="button" class="nav-item" data-tab="yearly" onclick="openTabByName('yearly')">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        <span data-i18n="tab_yearly">План на год</span>
+                    </button>
+                    <button type="button" class="nav-item" data-tab="details" onclick="openTabByName('details')">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+                        <span data-i18n="tab_details">Детализация</span>
+                    </button>
+                    <button type="button" class="nav-item" data-tab="expenses" onclick="openTabByName('expenses')">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+                        <span data-i18n="tab_expenses">Бюджет и цели</span>
+                    </button>
+                </nav>
+            </div>
+
+            <div class="sidebar-bottom">
+                <!-- Live Mini Net Preview inside Sidebar -->
+                <div class="sidebar-net-card" onclick="openTabByName('details')" role="button" tabindex="0">
+                    <div class="sidebar-net-meta" id="sidebar-meta-label">Январь • Офис</div>
+                    <div class="sidebar-net-val" id="sidebar-net-val">0 ₸</div>
+                    <div class="sidebar-net-sub" data-i18n="summary_net">Зарплата на руки (Net)</div>
+                </div>
+
+                <div class="sidebar-controls">
+                    <div class="lang-switcher sidebar-lang">
+                        <button type="button" class="lang-btn active" id="lang-ru" data-lang="ru" onclick="changeLanguage('ru')">RU</button>
+                        <button type="button" class="lang-btn" id="lang-kk" data-lang="kk" onclick="changeLanguage('kk')">ҚАЗ</button>
+                    </div>
+                    <div class="sidebar-actions-row">
+                        <button type="button" class="sidebar-icon-btn" onclick="toggleAnnouncementModal(true)" data-i18n="footer_whats_new">✨ Что нового</button>
+                        <button type="button" class="sidebar-donate-btn" onclick="toggleDonateModal(true)" data-i18n="donate_banner_btn">☕ Поддержать</button>
+                    </div>
                 </div>
             </div>
-            <p class="subtitle" data-i18n="app_subtitle">Универсальный калькулятор дохода, налогов и финансовых целей</p>
-        </header>
+        </aside>
 
-        <nav class="tabs gsap-reveal">
-            <button class="tab active" onclick="switchTab('dashboard', this)" data-i18n="tab_dashboard">Обзор</button>
-            <button class="tab" onclick="switchTab('calc', this)" data-i18n="tab_calc">Калькулятор</button>
-            <button class="tab" onclick="switchTab('yearly', this)" data-i18n="tab_yearly">План на год</button>
-            <button class="tab" onclick="switchTab('details', this)" data-i18n="tab_details">Детализация</button>
-            <button class="tab" onclick="switchTab('expenses', this)" data-i18n="tab_expenses">Бюджет и цели</button>
-        </nav>
-
-        <!-- TAB 1: DASHBOARD -->
-        <div id="tab-dashboard" style="display: block;">
-            <section class="dashboard-grid gsap-reveal">
-                <div class="dash-card main">
-                    <div class="dash-label" data-i18n="dash_projection">Прогноз дохода (2027)</div>
-                    <div class="dash-value" id="dash-year-net">0 ₸</div>
-                    <div class="dash-sub" id="dash-mode-summary">Офис • Налоги за год: 0 ₸</div>
-                </div>
-
-                <!-- Стоимость 1 часа и 1 рабочего дня на руки -->
-                <div class="rate-metrics-grid">
-                    <div class="metric-tile">
-                        <div class="metric-tile-label" data-i18n="metric_hour_net">Стоимость 1 часа (Net)</div>
-                        <div class="metric-tile-value" id="dash-hour-net">0 ₸</div>
-                        <div class="metric-tile-sub" data-i18n="metric_hour_sub">Чистыми за час работы</div>
+        <!-- MAIN WORKSPACE AREA -->
+        <div class="app-main">
+            <!-- MOBILE STICKY FROSTED HEADER (visible < 1024px) -->
+            <header class="mobile-header">
+                <div class="mobile-header-inner">
+                    <div class="brand-lockup compact">
+                        <div class="brand-mark sm">₸</div>
+                        <span class="brand-name sm" data-i18n="app_title">Tabys</span>
+                        <span class="brand-pill">2027</span>
                     </div>
-                    <div class="metric-tile">
-                        <div class="metric-tile-label" data-i18n="metric_day_net">Стоимость 1 дня (Net)</div>
-                        <div class="metric-tile-value" id="dash-day-net">0 ₸</div>
-                        <div class="metric-tile-sub" id="dash-day-sub" data-i18n="metric_day_sub_office">За 8-часовой рабочий день</div>
-                    </div>
-                </div>
-
-                <!-- Визуальная разбивка "Куда уходит зарплата" -->
-                <div class="dash-card">
-                    <div class="card-title" data-i18n="alloc_title">Куда уходит зарплата (выбранный месяц)</div>
-                    <div class="allocation-bar">
-                        <div class="alloc-seg seg-tax" id="alloc-bar-tax" style="width: 0%"></div>
-                        <div class="alloc-seg seg-exp" id="alloc-bar-exp" style="width: 0%"></div>
-                        <div class="alloc-seg seg-free" id="alloc-bar-free" style="width: 100%"></div>
-                    </div>
-                    <div class="allocation-legend">
-                        <div class="alloc-item">
-                            <div class="alloc-head">
-                                <span class="alloc-dot" style="background:#ef4444"></span>
-                                <span data-i18n="alloc_taxes">Налоги и удерж.</span>
-                            </div>
-                            <span class="alloc-pct" id="alloc-pct-tax">0%</span>
-                            <span class="alloc-sum" id="alloc-sum-tax">0 ₸</span>
-                        </div>
-                        <div class="alloc-item">
-                            <div class="alloc-head">
-                                <span class="alloc-dot" style="background:#f59e0b"></span>
-                                <span data-i18n="alloc_expenses">Расходы</span>
-                            </div>
-                            <span class="alloc-pct" id="alloc-pct-exp">0%</span>
-                            <span class="alloc-sum" id="alloc-sum-exp">0 ₸</span>
-                        </div>
-                        <div class="alloc-item">
-                            <div class="alloc-head">
-                                <span class="alloc-dot" style="background:#10b981"></span>
-                                <span data-i18n="alloc_free">Остаётся тебе</span>
-                            </div>
-                            <span class="alloc-pct" id="alloc-pct-free">0%</span>
-                            <span class="alloc-sum" id="alloc-sum-free">0 ₸</span>
+                    <div class="mobile-header-actions">
+                        <button type="button" class="mobile-donate-pill" onclick="toggleDonateModal(true)" aria-label="Поддержать">☕</button>
+                        <div class="lang-switcher compact">
+                            <button type="button" class="lang-btn active" data-lang="ru" onclick="changeLanguage('ru')">RU</button>
+                            <button type="button" class="lang-btn" data-lang="kk" onclick="changeLanguage('kk')">ҚАЗ</button>
                         </div>
                     </div>
                 </div>
+            </header>
 
-                <div class="grid-2">
-                    <div class="dash-card">
-                        <div class="dash-label" data-i18n="dash_avg_month_label">Средний доход / мес</div>
-                        <div class="dash-value small" id="dash-avg-month">0 ₸</div>
-                        <div class="dash-trend up" data-i18n="dash_net_12">Чистыми за 12 месяцев</div>
-                    </div>
-                    <div class="dash-card">
-                        <div class="dash-label" data-i18n="label_free_annual">Свободно за год</div>
-                        <div class="dash-value small" id="dash-year-free">0 ₸</div>
-                        <div class="dash-sub"><span data-i18n="label_expenses_annual">Расходы (Год)</span>: <span id="dash-year-exp">0 ₸</span></div>
-                    </div>
+            <!-- DESKTOP WORKSPACE TOPBAR (visible >= 1024px) -->
+            <header class="desktop-topbar">
+                <div class="topbar-title-group">
+                    <h1 id="topbar-page-title" data-i18n="tab_dashboard">Обзор</h1>
+                    <p class="topbar-subtitle" data-i18n="app_subtitle">Универсальный калькулятор дохода, налогов и финансовых целей</p>
                 </div>
-
-                <div class="dash-card chart-mini">
-                    <div class="card-header-row">
-                        <div class="card-title" data-i18n="dash_chart_title">Динамика дохода 2027</div>
-                        <button type="button" class="btn-ghost" onclick="openTabByName('yearly')" data-i18n="btn_open_yearly">Загрузить год →</button>
-                    </div>
-                    <div class="mini-chart-container" id="yearly-mini-chart"></div>
-                    <div class="mini-chart-months">
-                        <span data-i18n="month_short_jan">Янв</span>
-                        <span data-i18n="month_short_jun">Июн</span>
-                        <span data-i18n="month_short_dec">Дек</span>
-                    </div>
-                </div>
-            </section>
-        </div>
-
-        <!-- TAB 2: CALCULATOR -->
-        <div id="tab-calc" style="display: none;">
-            <!-- Автонастройка по расчётному листку -->
-            <section class="card payslip-import-card gsap-reveal">
-                <div class="payslip-import-row">
-                    <div class="payslip-import-info">
-                        <div class="payslip-import-title" data-i18n="payslip_card_title">Автонастройка по расчётному листку</div>
-                        <div class="payslip-import-sub" data-i18n="payslip_card_sub">Загрузите расчётный лист (PDF, Excel или фото) — Tabys сам найдёт оклад, премию, все доплаты и удержания вашей компании.</div>
-                    </div>
-                    <input type="file" id="payslip-file-input" accept=".pdf,.xlsx,.xls,.csv,.tsv,.png,.jpg,.jpeg,.webp" style="display:none" onchange="handlePayslipFileUpload(event)">
-                    <button type="button" class="btn-accent payslip-upload-btn" onclick="document.getElementById('payslip-file-input').click()" data-i18n="btn_upload_payslip">
+                <div class="topbar-right">
+                    <button type="button" class="topbar-mode-pill" id="topbar-mode-pill" onclick="openTabByName('calc')">
+                        <span class="mode-dot"></span>
+                        <span id="topbar-mode-text">Офис • Январь 2027</span>
+                    </button>
+                    <button type="button" class="btn-accent topbar-payslip-btn" onclick="openTabByName('calc'); document.getElementById('payslip-file-input').click()" data-i18n="btn_upload_payslip">
                         📄 Загрузить листок
                     </button>
                 </div>
-                <div class="payslip-privacy-row">
-                    <span class="privacy-note" data-i18n="privacy_local_note">🔒 Файл обрабатывается локально в браузере и никуда не отправляется</span>
-                    <span class="upload-status inline-status" id="payslip-upload-status"></span>
-                </div>
-            </section>
+            </header>
 
-            <section class="card gsap-reveal">
-                <div class="card-title" data-i18n="card_work_mode">Формат работы</div>
-                <div class="toggle-group">
-                    <button type="button" id="mode-office" class="toggle-btn active" onclick="setWorkMode('office')" data-i18n="mode_office">Офис</button>
-                    <button type="button" id="mode-shift" class="toggle-btn" onclick="setWorkMode('shift')" data-i18n="mode_shift">Вахта</button>
-                </div>
-                <div id="work-mode-hint" class="field-hint" data-i18n="mode_office_hint">
-                    Стандартный режим: 5-дневная рабочая неделя, расчёт отпускных по рабочим дням.
-                </div>
-            </section>
-
-            <section class="card gsap-reveal">
-                <div class="card-title" data-i18n="card_main_params">Основные параметры</div>
-                <div class="grid-2">
-                    <div class="field">
-                        <label data-i18n="label_salary">Оклад (Gross, ₸)</label>
-                        <input type="number" id="base-salary" min="0" placeholder="0" oninput="calculate()">
-                    </div>
-                    <div class="field">
-                        <label data-i18n="label_month">Месяц 2027</label>
-                        <select id="month" onchange="onMonthChange()"></select>
-                    </div>
-                </div>
-
-                <div class="grid-2" style="margin-top: 8px;">
-                    <div class="field">
-                        <label data-i18n="label_bonus_percent">Премия (%)</label>
-                        <input type="number" id="bonus-percent" min="0" step="0.5" placeholder="0" oninput="calculate()">
-                    </div>
-                    <div class="field">
-                        <label data-i18n="label_other_gross">Разовое начисление (Gross, ₸)</label>
-                        <input type="number" id="input-other-gross" min="0" placeholder="0" oninput="onHoursInput()">
-                    </div>
-                </div>
-
-                <div class="additional-options">
-                    <!-- Настраиваемые налоги и коэффициенты 2027 -->
-                    <label class="checkbox-container">
-                        <input type="checkbox" id="rates-settings-toggle" onchange="toggleSection('rates-settings-toggle', 'rates-settings-details')">
-                        <div class="checkbox-label">
-                            <span class="main-label" data-i18n="label_rates_settings">Настройки налогов и коэффициентов (2027)</span>
-                            <span class="sub-label" data-i18n="sub_rates_settings">По умолчанию ставки РК 2027 — можно изменить под любые условия</span>
+            <main class="workspace-content">
+                <!-- TAB 1: DASHBOARD -->
+                <div id="tab-dashboard" class="tab-panel" style="display: block;">
+                    <section class="dash-bento-grid">
+                        <div class="dash-card main dash-span-2">
+                            <div class="dash-label" data-i18n="dash_projection">Прогноз дохода (2027)</div>
+                            <div class="dash-value" id="dash-year-net">0 ₸</div>
+                            <div class="dash-sub" id="dash-mode-summary">Офис • Налоги за год: 0 ₸</div>
                         </div>
-                    </label>
 
-                    <div id="rates-settings-details" class="expandable-box" style="display: none;">
-                        <div class="grid-3">
-                            <div class="field">
-                                <label data-i18n="label_opv_rate">ОПВ (%)</label>
-                                <input type="number" id="rate-opv" min="0" max="100" step="0.5" value="10" oninput="onRatesInput()">
+                        <div class="rate-metrics-grid dash-span-2">
+                            <div class="metric-tile">
+                                <div class="metric-tile-label" data-i18n="metric_hour_net">Стоимость 1 часа (Net)</div>
+                                <div class="metric-tile-value" id="dash-hour-net">0 ₸</div>
+                                <div class="metric-tile-sub" data-i18n="metric_hour_sub">Чистыми за час работы</div>
                             </div>
-                            <div class="field">
-                                <label data-i18n="label_vosms_rate">ВОСМС (%)</label>
-                                <input type="number" id="rate-vosms" min="0" max="100" step="0.5" value="2" oninput="onRatesInput()">
-                            </div>
-                            <div class="field">
-                                <label data-i18n="label_ipn_rate">ИПН (%)</label>
-                                <input type="number" id="rate-ipn" min="0" max="100" step="0.5" value="10" oninput="onRatesInput()">
+                            <div class="metric-tile">
+                                <div class="metric-tile-label" data-i18n="metric_day_net">Стоимость 1 дня (Net)</div>
+                                <div class="metric-tile-value" id="dash-day-net">0 ₸</div>
+                                <div class="metric-tile-sub" id="dash-day-sub" data-i18n="metric_day_sub_office">За 8-часовой рабочий день</div>
                             </div>
                         </div>
 
-                        <div class="grid-2" style="margin-top: 8px;">
-                            <div class="field">
-                                <label data-i18n="label_tax_deduction_amount">Налоговый вычет (₸)</label>
-                                <input type="number" id="rate-tax-deduction" min="0" step="250" value="140790" oninput="onRatesInput()">
+                        <div class="dash-card dash-span-2">
+                            <div class="card-title" data-i18n="alloc_title">Куда уходит зарплата (выбранный месяц)</div>
+                            <div class="allocation-bar">
+                                <div class="alloc-seg seg-tax" id="alloc-bar-tax" style="width: 0%"></div>
+                                <div class="alloc-seg seg-exp" id="alloc-bar-exp" style="width: 0%"></div>
+                                <div class="alloc-seg seg-free" id="alloc-bar-free" style="width: 100%"></div>
                             </div>
-                            <div class="field checkbox-inline-field">
-                                <label class="inline-switch">
-                                    <input type="checkbox" id="tax-deduction-toggle" checked onchange="onRatesInput()">
-                                    <span data-i18n="label_apply_deduction">Применять вычет (30 МРП)</span>
-                                </label>
-                                <label class="inline-switch">
-                                    <input type="checkbox" id="apply-caps-toggle" checked onchange="onRatesInput()">
-                                    <span data-i18n="label_apply_caps">Лимиты ОПВ/ВОСМС (50/20 МЗП)</span>
-                                </label>
-                            </div>
-                        </div>
-
-                        <div class="subsection-divider compact" data-i18n="rates_multipliers_title">Коэффициенты оплаты часов</div>
-                        <div class="grid-3">
-                            <div class="field">
-                                <label data-i18n="label_holiday_mult">Праздн. (×)</label>
-                                <input type="number" id="rate-holiday-mult" min="1" max="5" step="0.1" value="1.5" oninput="onRatesInput()">
-                            </div>
-                            <div class="field">
-                                <label data-i18n="label_night_pct">Ночные (+%)</label>
-                                <input type="number" id="rate-night-pct" min="0" max="200" step="5" value="50" oninput="onRatesInput()">
-                            </div>
-                            <div class="field">
-                                <label data-i18n="label_overtime_mult">Сверхур. (×)</label>
-                                <input type="number" id="rate-overtime-mult" min="1" max="5" step="0.1" value="1.5" oninput="onRatesInput()">
-                            </div>
-                        </div>
-
-                        <button type="button" class="btn-secondary-sm" onclick="resetRatesToDefault()" data-i18n="btn_reset_rates">
-                            Сбросить по умолчанию (РК 2027)
-                        </button>
-                    </div>
-
-                    <!-- Дополнительная надбавка (%) -->
-                    <label class="checkbox-container">
-                        <input type="checkbox" id="joint-role" onchange="toggleSection('joint-role', 'joint-details')">
-                        <div class="checkbox-label">
-                            <span class="main-label" data-i18n="label_joint">Дополнительная надбавка (%)</span>
-                            <span class="sub-label" data-i18n="sub_joint">Процентная доплата к окладу (по часам, периоду или за весь месяц)</span>
-                        </div>
-                    </label>
-
-                    <div id="joint-details" class="expandable-box" style="display: none;">
-                        <div class="grid-2">
-                            <div class="field">
-                                <label data-i18n="label_joint_percent">Процент надбавки (%)</label>
-                                <input type="number" id="joint-percent" min="0" step="1" value="30" placeholder="30" oninput="calculate()">
-                            </div>
-                            <div class="field">
-                                <label data-i18n="label_joint_hours">Часы надбавки (ч, необязательно)</label>
-                                <input type="number" id="joint-hours" min="0" step="0.5" placeholder="0" oninput="calculate()">
-                            </div>
-                        </div>
-                        <div class="grid-2" style="margin-top:8px;">
-                            <div class="field">
-                                <label data-i18n="label_joint_period">Период с</label>
-                                <input type="date" id="joint-start" onchange="calculate()">
-                            </div>
-                            <div class="field">
-                                <label data-i18n="label_joint_period_end">Период по</label>
-                                <input type="date" id="joint-end" onchange="calculate()">
-                            </div>
-                        </div>
-                        <div class="field-hint" data-i18n="joint_period_hint">
-                            * Укажите точные часы либо даты. Если оставить пустым — надбавка считается за все отработанные часы месяца
-                        </div>
-                    </div>
-
-                    <!-- Отпускные (Офис / Вахта по Правилам №908 + Курортно-санаторные) -->
-                    <label class="checkbox-container">
-                        <input type="checkbox" id="vacation-toggle" onchange="toggleSection('vacation-toggle', 'vacation-details')">
-                        <div class="checkbox-label">
-                            <span class="main-label" data-i18n="label_vacation">Отпускные и курортно-санаторные</span>
-                            <span class="sub-label" data-i18n="sub_vacation">Учитывает формат работы (Офис — раб. дни, Вахта — Правила №908)</span>
-                        </div>
-                    </label>
-
-                    <div id="vacation-details" class="expandable-box" style="display: none;">
-                        <div class="grid-2">
-                            <div class="field">
-                                <label data-i18n="label_vac_start">Начало отпуска</label>
-                                <input type="date" id="vacation-start" onchange="calculate()">
-                            </div>
-                            <div class="field">
-                                <label data-i18n="label_vac_end">Конец отпуска</label>
-                                <input type="date" id="vacation-end" onchange="calculate()">
-                            </div>
-                        </div>
-                        <div class="field">
-                            <label id="avg-wage-label" data-i18n="label_avg_daily_wage">Средний дневной заработок (₸/день)</label>
-                            <input type="number" id="avg-daily-wage" min="0" placeholder="0" oninput="calculate()">
-                            <div class="field-hint" id="avg-wage-hint" data-i18n="sub_avg_daily_wage">
-                                Если оставить пустым — автооценка от оклада (оклад / 20.58 раб. дней в 2027 г.)
-                            </div>
-                        </div>
-
-                        <div id="vacation-live-preview" class="vacation-preview-box" style="display: none;"></div>
-
-                        <div class="subsection-divider compact" data-i18n="resort_section_title">Курортно-санаторное / оздоровительное пособие</div>
-                        <label class="inline-switch" style="margin-bottom: 10px;">
-                            <input type="checkbox" id="resort-toggle" onchange="toggleResortFields()">
-                            <span data-i18n="label_resort_toggle">Добавить курортно-санаторные (если предусмотрены)</span>
-                        </label>
-
-                        <div id="resort-fields" style="display: none;">
-                            <div class="grid-2">
-                                <div class="field">
-                                    <label data-i18n="label_resort_mode">Способ расчёта</label>
-                                    <select id="resort-mode" onchange="calculate()">
-                                        <option value="fixed" data-i18n="resort_mode_fixed">Фикс. сумма (₸)</option>
-                                        <option value="mrp" data-i18n="resort_mode_mrp">В МРП (2027: 4 693 ₸)</option>
-                                        <option value="salary_pct" data-i18n="resort_mode_salary">% от оклада (напр. 100%)</option>
-                                    </select>
+                            <div class="allocation-legend">
+                                <div class="alloc-item">
+                                    <div class="alloc-head">
+                                        <span class="alloc-dot" style="background:#ef4444"></span>
+                                        <span data-i18n="alloc_taxes">Налоги и удерж.</span>
+                                    </div>
+                                    <span class="alloc-pct" id="alloc-pct-tax">0%</span>
+                                    <span class="alloc-sum" id="alloc-sum-tax">0 ₸</span>
                                 </div>
-                                <div class="field">
-                                    <label data-i18n="label_resort_value">Значение</label>
-                                    <input type="number" id="resort-value" min="0" step="1" placeholder="0" oninput="calculate()">
+                                <div class="alloc-item">
+                                    <div class="alloc-head">
+                                        <span class="alloc-dot" style="background:#f59e0b"></span>
+                                        <span data-i18n="alloc_expenses">Расходы</span>
+                                    </div>
+                                    <span class="alloc-pct" id="alloc-pct-exp">0%</span>
+                                    <span class="alloc-sum" id="alloc-sum-exp">0 ₸</span>
+                                </div>
+                                <div class="alloc-item">
+                                    <div class="alloc-head">
+                                        <span class="alloc-dot" style="background:#10b981"></span>
+                                        <span data-i18n="alloc_free">Остаётся тебе</span>
+                                    </div>
+                                    <span class="alloc-pct" id="alloc-pct-free">0%</span>
+                                    <span class="alloc-sum" id="alloc-sum-free">0 ₸</span>
                                 </div>
                             </div>
                         </div>
-                    </div>
 
-                    <!-- Больничный -->
-                    <label class="checkbox-container">
-                        <input type="checkbox" id="sick-leave-toggle" onchange="toggleSection('sick-leave-toggle', 'sick-details')">
-                        <div class="checkbox-label">
-                            <span class="main-label" data-i18n="label_sick">Больничный</span>
-                            <span class="sub-label" data-i18n="sub_sick">Пособие по временной нетрудоспособности (ТК РК)</span>
-                        </div>
-                    </label>
-
-                    <div id="sick-details" class="expandable-box" style="display: none;">
-                        <div class="grid-2">
-                            <div class="field">
-                                <label data-i18n="label_sick_start">Больничный с</label>
-                                <input type="date" id="sick-start" onchange="calculate()">
+                        <div class="dash-kpi-pair dash-span-2">
+                            <div class="dash-card">
+                                <div class="dash-label" data-i18n="dash_avg_month_label">Средний доход / мес</div>
+                                <div class="dash-value small" id="dash-avg-month">0 ₸</div>
+                                <div class="dash-trend up" data-i18n="dash_net_12">Чистыми за 12 месяцев</div>
                             </div>
-                            <div class="field">
-                                <label data-i18n="label_sick_end">Больничный по</label>
-                                <input type="date" id="sick-end" onchange="calculate()">
+                            <div class="dash-card">
+                                <div class="dash-label" data-i18n="label_free_annual">Свободно за год</div>
+                                <div class="dash-value small" id="dash-year-free">0 ₸</div>
+                                <div class="dash-sub"><span data-i18n="label_expenses_annual">Расходы (Год)</span>: <span id="dash-year-exp">0 ₸</span></div>
                             </div>
                         </div>
-                        <div class="field">
-                            <label data-i18n="label_sick_custom">Сумма пособия (₸, необязательно)</label>
-                            <input type="number" id="sick-custom-amount" min="0" placeholder="0" oninput="calculate()">
-                            <div class="field-hint" data-i18n="sick_custom_hint">
-                                Если не указывать — рассчитывается автоматически (лимит 25 МРП в 2027 г. = 117 325 ₸/мес)
+
+                        <div class="dash-card chart-mini dash-span-full">
+                            <div class="card-header-row">
+                                <div class="card-title" data-i18n="dash_chart_title">Динамика дохода 2027</div>
+                                <button type="button" class="btn-ghost" onclick="openTabByName('yearly')" data-i18n="btn_open_yearly">Загрузить год →</button>
+                            </div>
+                            <div class="mini-chart-container" id="yearly-mini-chart"></div>
+                            <div class="mini-chart-months">
+                                <span data-i18n="month_short_jan">Янв</span>
+                                <span data-i18n="month_short_jun">Июн</span>
+                                <span data-i18n="month_short_dec">Дек</span>
                             </div>
                         </div>
-                    </div>
-                </div>
-            </section>
-
-            <section class="card gsap-reveal" id="working-hours-card">
-                <div class="card-title" data-i18n="card_tabel">Отработанные часы</div>
-                <div class="grid-2">
-                    <div class="field">
-                        <label data-i18n="label_norm">Норма часов в месяц (ч)</label>
-                        <input type="number" id="input-norm" min="1" step="0.5" oninput="onHoursInput()">
-                    </div>
-                    <div class="field">
-                        <label data-i18n="label_total">Отработано часов (ч)</label>
-                        <input type="number" id="input-total" min="0" step="0.5" placeholder="0" oninput="onHoursInput()">
-                    </div>
+                    </section>
                 </div>
 
-                <div class="grid-2">
-                    <div class="field">
-                        <label data-i18n="label_holiday">Праздничные / выходные (ч)</label>
-                        <input type="number" id="input-holiday" min="0" step="0.5" placeholder="0" oninput="onHoursInput()">
-                    </div>
-                    <div class="field">
-                        <label data-i18n="label_night">Ночные часы (ч)</label>
-                        <input type="number" id="input-night" min="0" step="0.5" placeholder="0" oninput="onHoursInput()">
-                    </div>
-                </div>
+                <!-- TAB 2: CALCULATOR -->
+                <div id="tab-calc" class="tab-panel" style="display: none;">
+                    <div class="calc-layout">
+                        <div class="calc-main-col">
+                            <!-- Автонастройка по расчётному листку -->
+                            <section class="card payslip-import-card">
+                                <div class="payslip-import-row">
+                                    <div class="payslip-import-info">
+                                        <div class="payslip-import-title" data-i18n="payslip_card_title">Автонастройка по расчётному листку</div>
+                                        <div class="payslip-import-sub" data-i18n="payslip_card_sub">Загрузите расчётный лист (PDF, Excel или фото) — Tabys сам найдёт оклад, премию, все доплаты и удержания вашей компании.</div>
+                                    </div>
+                                    <input type="file" id="payslip-file-input" accept=".pdf,.xlsx,.xls,.csv,.tsv,.png,.jpg,.jpeg,.webp" style="display:none" onchange="handlePayslipFileUpload(event)">
+                                    <button type="button" class="btn-accent payslip-upload-btn" onclick="document.getElementById('payslip-file-input').click()" data-i18n="btn_upload_payslip">
+                                        📄 Загрузить листок
+                                    </button>
+                                </div>
+                                <div class="payslip-privacy-row">
+                                    <span class="privacy-note" data-i18n="privacy_local_note">🔒 Файл обрабатывается локально в браузере и никуда не отправляется</span>
+                                    <span class="upload-status inline-status" id="payslip-upload-status"></span>
+                                </div>
+                            </section>
 
-                <div class="grid-2">
-                    <div class="field">
-                        <label data-i18n="label_overtime">Сверхурочные (ч)</label>
-                        <input type="number" id="input-overtime" min="0" step="0.5" placeholder="0" oninput="onHoursInput()">
-                    </div>
-                    <div class="field">
-                        <label data-i18n="label_training">Обучение / командировка (ч)</label>
-                        <input type="number" id="input-training" min="0" step="0.5" placeholder="0" oninput="onHoursInput()">
-                    </div>
-                </div>
+                            <section class="card">
+                                <div class="card-title" data-i18n="card_work_mode">Формат работы</div>
+                                <div class="toggle-group">
+                                    <button type="button" id="mode-office" class="toggle-btn active" onclick="setWorkMode('office')" data-i18n="mode_office">Офис</button>
+                                    <button type="button" id="mode-shift" class="toggle-btn" onclick="setWorkMode('shift')" data-i18n="mode_shift">Вахта</button>
+                                </div>
+                                <div id="work-mode-hint" class="field-hint" data-i18n="mode_office_hint">
+                                    Стандартный режим: 5-дневная рабочая неделя, расчёт отпускных по рабочим дням.
+                                </div>
+                            </section>
 
-                <div id="shift-only-fields" style="display: none;">
-                    <div class="subsection-divider" data-i18n="shift_extra_title">Параметры вахты</div>
-                    <div class="grid-2">
-                        <div class="field">
-                            <label data-i18n="label_road">Часы в пути (ч)</label>
-                            <input type="number" id="input-road" min="0" step="0.5" placeholder="0" oninput="onHoursInput()">
+                            <section class="card">
+                                <div class="card-title" data-i18n="card_main_params">Основные параметры</div>
+                                <div class="grid-2">
+                                    <div class="field">
+                                        <label data-i18n="label_salary">Оклад (Gross, ₸)</label>
+                                        <input type="number" id="base-salary" min="0" placeholder="0" oninput="calculate()">
+                                    </div>
+                                    <div class="field">
+                                        <label data-i18n="label_month">Месяц 2027</label>
+                                        <select id="month" onchange="onMonthChange()"></select>
+                                    </div>
+                                </div>
+
+                                <div class="grid-2" style="margin-top: 8px;">
+                                    <div class="field">
+                                        <label data-i18n="label_bonus_percent">Премия (%)</label>
+                                        <input type="number" id="bonus-percent" min="0" step="0.5" placeholder="0" oninput="calculate()">
+                                    </div>
+                                    <div class="field">
+                                        <label data-i18n="label_other_gross">Разовое начисление (Gross, ₸)</label>
+                                        <input type="number" id="input-other-gross" min="0" placeholder="0" oninput="onHoursInput()">
+                                    </div>
+                                </div>
+
+                                <div class="additional-options">
+                                    <!-- Настраиваемые налоги и коэффициенты 2027 -->
+                                    <label class="checkbox-container">
+                                        <input type="checkbox" id="rates-settings-toggle" onchange="toggleSection('rates-settings-toggle', 'rates-settings-details')">
+                                        <div class="checkbox-label">
+                                            <span class="main-label" data-i18n="label_rates_settings">Настройки налогов и коэффициентов (2027)</span>
+                                            <span class="sub-label" data-i18n="sub_rates_settings">По умолчанию ставки РК 2027 — можно изменить под любые условия</span>
+                                        </div>
+                                    </label>
+
+                                    <div id="rates-settings-details" class="expandable-box" style="display: none;">
+                                        <div class="grid-3">
+                                            <div class="field">
+                                                <label data-i18n="label_opv_rate">ОПВ (%)</label>
+                                                <input type="number" id="rate-opv" min="0" max="100" step="0.5" value="10" oninput="onRatesInput()">
+                                            </div>
+                                            <div class="field">
+                                                <label data-i18n="label_vosms_rate">ВОСМС (%)</label>
+                                                <input type="number" id="rate-vosms" min="0" max="100" step="0.5" value="2" oninput="onRatesInput()">
+                                            </div>
+                                            <div class="field">
+                                                <label data-i18n="label_ipn_rate">ИПН (%)</label>
+                                                <input type="number" id="rate-ipn" min="0" max="100" step="0.5" value="10" oninput="onRatesInput()">
+                                            </div>
+                                        </div>
+
+                                        <div class="grid-2" style="margin-top: 8px;">
+                                            <div class="field">
+                                                <label data-i18n="label_tax_deduction_amount">Налоговый вычет (₸)</label>
+                                                <input type="number" id="rate-tax-deduction" min="0" step="250" value="140790" oninput="onRatesInput()">
+                                            </div>
+                                            <div class="field checkbox-inline-field">
+                                                <label class="inline-switch">
+                                                    <input type="checkbox" id="tax-deduction-toggle" checked onchange="onRatesInput()">
+                                                    <span data-i18n="label_apply_deduction">Применять вычет (30 МРП)</span>
+                                                </label>
+                                                <label class="inline-switch">
+                                                    <input type="checkbox" id="apply-caps-toggle" checked onchange="onRatesInput()">
+                                                    <span data-i18n="label_apply_caps">Лимиты ОПВ/ВОСМС (50/20 МЗП)</span>
+                                                </label>
+                                            </div>
+                                        </div>
+
+                                        <div class="subsection-divider compact" data-i18n="rates_multipliers_title">Коэффициенты оплаты часов</div>
+                                        <div class="grid-3">
+                                            <div class="field">
+                                                <label data-i18n="label_holiday_mult">Праздн. (×)</label>
+                                                <input type="number" id="rate-holiday-mult" min="1" max="5" step="0.1" value="1.5" oninput="onRatesInput()">
+                                            </div>
+                                            <div class="field">
+                                                <label data-i18n="label_night_pct">Ночные (+%)</label>
+                                                <input type="number" id="rate-night-pct" min="0" max="200" step="5" value="50" oninput="onRatesInput()">
+                                            </div>
+                                            <div class="field">
+                                                <label data-i18n="label_overtime_mult">Сверхур. (×)</label>
+                                                <input type="number" id="rate-overtime-mult" min="1" max="5" step="0.1" value="1.5" oninput="onRatesInput()">
+                                            </div>
+                                        </div>
+
+                                        <button type="button" class="btn-secondary-sm" onclick="resetRatesToDefault()" data-i18n="btn_reset_rates">
+                                            Сбросить по умолчанию (РК 2027)
+                                        </button>
+                                    </div>
+
+                                    <!-- Дополнительная надбавка (%) -->
+                                    <label class="checkbox-container">
+                                        <input type="checkbox" id="joint-role" onchange="toggleSection('joint-role', 'joint-details')">
+                                        <div class="checkbox-label">
+                                            <span class="main-label" data-i18n="label_joint">Дополнительная надбавка (%)</span>
+                                            <span class="sub-label" data-i18n="sub_joint">Процентная доплата к окладу (по часам, периоду или за весь месяц)</span>
+                                        </div>
+                                    </label>
+
+                                    <div id="joint-details" class="expandable-box" style="display: none;">
+                                        <div class="grid-2">
+                                            <div class="field">
+                                                <label data-i18n="label_joint_percent">Процент надбавки (%)</label>
+                                                <input type="number" id="joint-percent" min="0" step="1" value="30" placeholder="30" oninput="calculate()">
+                                            </div>
+                                            <div class="field">
+                                                <label data-i18n="label_joint_hours">Часы надбавки (ч, необязательно)</label>
+                                                <input type="number" id="joint-hours" min="0" step="0.5" placeholder="0" oninput="calculate()">
+                                            </div>
+                                        </div>
+                                        <div class="grid-2" style="margin-top:8px;">
+                                            <div class="field">
+                                                <label data-i18n="label_joint_period">Период с</label>
+                                                <input type="date" id="joint-start" onchange="calculate()">
+                                            </div>
+                                            <div class="field">
+                                                <label data-i18n="label_joint_period_end">Период по</label>
+                                                <input type="date" id="joint-end" onchange="calculate()">
+                                            </div>
+                                        </div>
+                                        <div class="field-hint" data-i18n="joint_period_hint">
+                                            * Укажите точные часы либо даты. Если оставить пустым — надбавка считается за все отработанные часы месяца
+                                        </div>
+                                    </div>
+
+                                    <!-- Отпускные + Курортно-санаторные -->
+                                    <label class="checkbox-container">
+                                        <input type="checkbox" id="vacation-toggle" onchange="toggleSection('vacation-toggle', 'vacation-details')">
+                                        <div class="checkbox-label">
+                                            <span class="main-label" data-i18n="label_vacation">Отпускные и курортно-санаторные</span>
+                                            <span class="sub-label" data-i18n="sub_vacation">Учитывает формат работы (Офис — раб. дни, Вахта — Правила №908)</span>
+                                        </div>
+                                    </label>
+
+                                    <div id="vacation-details" class="expandable-box" style="display: none;">
+                                        <div class="grid-2">
+                                            <div class="field">
+                                                <label data-i18n="label_vac_start">Начало отпуска</label>
+                                                <input type="date" id="vacation-start" onchange="calculate()">
+                                            </div>
+                                            <div class="field">
+                                                <label data-i18n="label_vac_end">Конец отпуска</label>
+                                                <input type="date" id="vacation-end" onchange="calculate()">
+                                            </div>
+                                        </div>
+                                        <div class="field">
+                                            <label id="avg-wage-label" data-i18n="label_avg_daily_wage">Средний дневной заработок (₸/день)</label>
+                                            <input type="number" id="avg-daily-wage" min="0" placeholder="0" oninput="calculate()">
+                                            <div class="field-hint" id="avg-wage-hint" data-i18n="sub_avg_daily_wage">
+                                                Если оставить пустым — автооценка от оклада (оклад / 20.58 раб. дней в 2027 г.)
+                                            </div>
+                                        </div>
+
+                                        <div id="vacation-live-preview" class="vacation-preview-box" style="display: none;"></div>
+
+                                        <div class="subsection-divider compact" data-i18n="resort_section_title">Курортно-санаторное / оздоровительное пособие</div>
+                                        <label class="inline-switch" style="margin-bottom: 10px;">
+                                            <input type="checkbox" id="resort-toggle" onchange="toggleResortFields()">
+                                            <span data-i18n="label_resort_toggle">Добавить курортно-санаторные (если предусмотрены)</span>
+                                        </label>
+
+                                        <div id="resort-fields" style="display: none;">
+                                            <div class="grid-2">
+                                                <div class="field">
+                                                    <label data-i18n="label_resort_mode">Способ расчёта</label>
+                                                    <select id="resort-mode" onchange="calculate()">
+                                                        <option value="fixed" data-i18n="resort_mode_fixed">Фикс. сумма (₸)</option>
+                                                        <option value="mrp" data-i18n="resort_mode_mrp">В МРП (2027: 4 693 ₸)</option>
+                                                        <option value="salary_pct" data-i18n="resort_mode_salary">% от оклада (напр. 100%)</option>
+                                                    </select>
+                                                </div>
+                                                <div class="field">
+                                                    <label data-i18n="label_resort_value">Значение</label>
+                                                    <input type="number" id="resort-value" min="0" step="1" placeholder="0" oninput="calculate()">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Больничный -->
+                                    <label class="checkbox-container">
+                                        <input type="checkbox" id="sick-leave-toggle" onchange="toggleSection('sick-leave-toggle', 'sick-details')">
+                                        <div class="checkbox-label">
+                                            <span class="main-label" data-i18n="label_sick">Больничный</span>
+                                            <span class="sub-label" data-i18n="sub_sick">Пособие по временной нетрудоспособности (ТК РК)</span>
+                                        </div>
+                                    </label>
+
+                                    <div id="sick-details" class="expandable-box" style="display: none;">
+                                        <div class="grid-2">
+                                            <div class="field">
+                                                <label data-i18n="label_sick_start">Больничный с</label>
+                                                <input type="date" id="sick-start" onchange="calculate()">
+                                            </div>
+                                            <div class="field">
+                                                <label data-i18n="label_sick_end">Больничный по</label>
+                                                <input type="date" id="sick-end" onchange="calculate()">
+                                            </div>
+                                        </div>
+                                        <div class="field">
+                                            <label data-i18n="label_sick_custom">Сумма пособия (₸, необязательно)</label>
+                                            <input type="number" id="sick-custom-amount" min="0" placeholder="0" oninput="calculate()">
+                                            <div class="field-hint" data-i18n="sick_custom_hint">
+                                                Если не указывать — рассчитывается автоматически (лимит 25 МРП в 2027 г. = 117 325 ₸/мес)
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <section class="card" id="working-hours-card">
+                                <div class="card-title" data-i18n="card_tabel">Отработанные часы</div>
+                                <div class="grid-2">
+                                    <div class="field">
+                                        <label data-i18n="label_norm">Норма часов в месяц (ч)</label>
+                                        <input type="number" id="input-norm" min="1" step="0.5" oninput="onHoursInput()">
+                                    </div>
+                                    <div class="field">
+                                        <label data-i18n="label_total">Отработано часов (ч)</label>
+                                        <input type="number" id="input-total" min="0" step="0.5" placeholder="0" oninput="onHoursInput()">
+                                    </div>
+                                </div>
+
+                                <div class="grid-2">
+                                    <div class="field">
+                                        <label data-i18n="label_holiday">Праздничные / выходные (ч)</label>
+                                        <input type="number" id="input-holiday" min="0" step="0.5" placeholder="0" oninput="onHoursInput()">
+                                    </div>
+                                    <div class="field">
+                                        <label data-i18n="label_night">Ночные часы (ч)</label>
+                                        <input type="number" id="input-night" min="0" step="0.5" placeholder="0" oninput="onHoursInput()">
+                                    </div>
+                                </div>
+
+                                <div class="grid-2">
+                                    <div class="field">
+                                        <label data-i18n="label_overtime">Сверхурочные (ч)</label>
+                                        <input type="number" id="input-overtime" min="0" step="0.5" placeholder="0" oninput="onHoursInput()">
+                                    </div>
+                                    <div class="field">
+                                        <label data-i18n="label_training">Обучение / командировка (ч)</label>
+                                        <input type="number" id="input-training" min="0" step="0.5" placeholder="0" oninput="onHoursInput()">
+                                    </div>
+                                </div>
+
+                                <!-- Универсальные параметры вахты (без привязки к компаниям/месторождениям) -->
+                                <div id="shift-only-fields" style="display: none;">
+                                    <div class="subsection-divider" data-i18n="shift_extra_title">Параметры вахты (ст. 135 ТК РК)</div>
+
+                                    <!-- 1. Вахтовая надбавка / суточные -->
+                                    <div class="shift-subpanel">
+                                        <div class="shift-subpanel-title" data-i18n="shift_allow_block_title">Вахтовая надбавка / суточные / полевое довольствие</div>
+                                        <div class="grid-2">
+                                            <div class="field">
+                                                <label data-i18n="label_shift_days">Дней на вахте</label>
+                                                <input type="number" id="input-shift-days" min="0" step="1" placeholder="0" oninput="onHoursInput()">
+                                            </div>
+                                            <div class="field">
+                                                <label data-i18n="label_shift_allow_mode">Способ расчёта</label>
+                                                <select id="shift-allowance-mode" onchange="onShiftSettingsChange()">
+                                                    <option value="fixed_day" data-i18n="shift_mode_fixed_day">Фикс. за день (₸/день)</option>
+                                                    <option value="mrp_day" data-i18n="shift_mode_mrp_day">В МРП за день (2027: 4 693 ₸)</option>
+                                                    <option value="pct_base" data-i18n="shift_mode_pct_base">% от основной оплаты</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="field">
+                                            <label id="shift-rate-label" data-i18n="label_shift_rate">Вахтовая надбавка / суточные (₸/день)</label>
+                                            <input type="number" id="input-shift-rate" min="0" step="0.1" placeholder="0" oninput="onHoursInput()">
+                                        </div>
+                                        <label class="inline-switch">
+                                            <input type="checkbox" id="shift-allowance-tax-free" onchange="onShiftSettingsChange()">
+                                            <span data-i18n="label_shift_tax_free">Не облагается налогами (суточные / полевое довольствие)</span>
+                                        </label>
+                                    </div>
+
+                                    <!-- 2. Время в пути -->
+                                    <div class="shift-subpanel">
+                                        <div class="shift-subpanel-title" data-i18n="road_block_title">Время в пути (дорога на вахту и обратно)</div>
+                                        <div class="grid-2">
+                                            <div class="field">
+                                                <label data-i18n="label_road">Часы в пути (ч)</label>
+                                                <input type="number" id="input-road" min="0" step="0.5" placeholder="0" oninput="onHoursInput()">
+                                            </div>
+                                            <div class="field">
+                                                <label data-i18n="label_road_pay_mode">Оплата дороги</label>
+                                                <select id="road-pay-mode" onchange="onShiftSettingsChange()">
+                                                    <option value="hourly_mult" data-i18n="road_mode_hourly">По часовой ставке (× коэфф.)</option>
+                                                    <option value="fixed_hour" data-i18n="road_mode_fixed_hour">Фикс. ставка за час (₸/ч)</option>
+                                                    <option value="fixed_month" data-i18n="road_mode_fixed_month">Фикс. сумма за месяц (₸)</option>
+                                                    <option value="unpaid" data-i18n="road_mode_unpaid">Не оплачивается</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="grid-2" id="road-extra-row">
+                                            <div class="field" id="road-mult-field">
+                                                <label data-i18n="label_road_mult">Коэффициент ставки (×)</label>
+                                                <input type="number" id="road-pay-mult" min="0" max="3" step="0.1" value="1" oninput="onShiftSettingsChange()">
+                                            </div>
+                                            <div class="field" id="road-fixed-field" style="display: none;">
+                                                <label id="road-fixed-label" data-i18n="label_road_fixed_hour">Ставка за час дороги (₸/ч)</label>
+                                                <input type="number" id="road-pay-fixed" min="0" step="50" placeholder="0" oninput="onShiftSettingsChange()">
+                                            </div>
+                                            <div class="field checkbox-inline-field" id="road-bonus-wrap">
+                                                <label class="inline-switch">
+                                                    <input type="checkbox" id="road-in-bonus" onchange="onShiftSettingsChange()">
+                                                    <span data-i18n="label_road_in_bonus">Учитывать в базе премии</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <!-- Универсальный конструктор доплат и премий -->
+                            <section class="card" id="allowances-card">
+                                <div class="card-title" data-i18n="card_custom_allowances">Доплаты и премии компании</div>
+                                <div class="field-hint" style="margin-top: -6px; margin-bottom: 12px;" data-i18n="allowances_hint">
+                                    Добавьте постоянные доплаты (каждый месяц) или календарные премии (например, в марте / октябре / декабре) — они автоматически войдут в годовой расчёт.
+                                </div>
+
+                                <div class="deduction-form">
+                                    <div class="grid-2">
+                                        <div class="field">
+                                            <label data-i18n="label_allow_name">Название (необязательно)</label>
+                                            <input type="text" id="allow-name" data-i18n-placeholder="placeholder_allow_name" placeholder="Напр. Доплата 1 или Премия">
+                                        </div>
+                                        <div class="field">
+                                            <label data-i18n="label_allow_schedule">Когда начисляется</label>
+                                            <select id="allow-schedule"></select>
+                                        </div>
+                                    </div>
+                                    <div class="grid-2" style="margin-top:8px;">
+                                        <div class="field">
+                                            <label data-i18n="label_allow_type">Способ расчёта</label>
+                                            <select id="allow-type">
+                                                <option value="fixed" data-i18n="allow_type_fixed">Фикс. сумма (₸)</option>
+                                                <option value="mrp" data-i18n="allow_type_mrp">В МРП (2027: 4 693 ₸)</option>
+                                                <option value="percent_base" data-i18n="allow_type_pct_base">% от основной оплаты</option>
+                                            </select>
+                                        </div>
+                                        <div class="field">
+                                            <label data-i18n="label_allow_value">Значение (₸, МРП или %)</label>
+                                            <input type="number" id="allow-value" min="0" step="0.5" placeholder="0">
+                                        </div>
+                                    </div>
+                                    <button type="button" class="btn-secondary-full" style="margin-top:8px;" onclick="addCustomAllowance()" data-i18n="btn_add_allowance">
+                                        + Добавить доплату
+                                    </button>
+                                </div>
+
+                                <div id="custom-allowances-list" class="custom-deductions-list"></div>
+                            </section>
+
+                            <!-- Универсальные обезличенные удержания -->
+                            <section class="card" id="deductions-card">
+                                <div class="card-title" data-i18n="card_custom_deductions">Дополнительные удержания</div>
+                                <div class="field-hint" style="margin-top: -6px; margin-bottom: 12px;" data-i18n="deductions_hint">
+                                    Добавьте любые удержания без привязки к категориям: фиксированной суммой или процентом от Gross / Net.
+                                </div>
+
+                                <div class="deduction-form">
+                                    <div class="field">
+                                        <label data-i18n="label_deduct_name">Название (необязательно)</label>
+                                        <input type="text" id="deduct-name" data-i18n-placeholder="placeholder_deduct_name" placeholder="Напр. Удержание 1">
+                                    </div>
+                                    <div class="grid-2">
+                                        <div class="field">
+                                            <label data-i18n="label_deduct_type">Способ расчёта</label>
+                                            <select id="deduct-type">
+                                                <option value="fixed" data-i18n="deduct_type_fixed">Фикс. сумма (₸)</option>
+                                                <option value="percent_gross" data-i18n="deduct_type_pct_gross">% от Gross (до налогов)</option>
+                                                <option value="percent_net" data-i18n="deduct_type_pct_net">% от Net (после налогов)</option>
+                                            </select>
+                                        </div>
+                                        <div class="field">
+                                            <label data-i18n="label_deduct_value">Значение (₸ или %)</label>
+                                            <input type="number" id="deduct-value" min="0" step="0.1" placeholder="0">
+                                        </div>
+                                    </div>
+                                    <button type="button" class="btn-secondary-full" onclick="addCustomDeduction()" data-i18n="btn_add_deduction">
+                                        + Добавить удержание
+                                    </button>
+                                </div>
+
+                                <div id="custom-deductions-list" class="custom-deductions-list"></div>
+                            </section>
                         </div>
-                        <div class="field">
-                            <label data-i18n="label_shift_days">Дней на вахте</label>
-                            <input type="number" id="input-shift-days" min="0" step="1" placeholder="0" oninput="onHoursInput()">
-                        </div>
-                    </div>
-                    <div class="field">
-                        <label data-i18n="label_shift_rate">Вахтовая надбавка / суточные (₸/день)</label>
-                        <input type="number" id="input-shift-rate" min="0" step="50" placeholder="0" oninput="onHoursInput()">
-                    </div>
-                </div>
-            </section>
 
-            <!-- Универсальный конструктор доплат и премий -->
-            <section class="card gsap-reveal" id="allowances-card">
-                <div class="card-title" data-i18n="card_custom_allowances">Доплаты и премии компании</div>
-                <div class="field-hint" style="margin-top: -6px; margin-bottom: 12px;" data-i18n="allowances_hint">
-                    Добавьте постоянные доплаты (каждый месяц) или календарные премии (например, в марте / октябре / декабре) — они автоматически войдут в годовой расчёт.
-                </div>
+                        <!-- STICKY SUMMARY RAIL ON DESKTOP -->
+                        <aside class="calc-aside-col">
+                            <section class="summary sticky-summary">
+                                <div class="summary-label" data-i18n="summary_net">Зарплата на руки (Net)</div>
+                                <div class="summary-value" id="res-net">0 ₸</div>
 
-                <div class="deduction-form">
-                    <div class="grid-2">
-                        <div class="field">
-                            <label data-i18n="label_allow_name">Название (необязательно)</label>
-                            <input type="text" id="allow-name" data-i18n-placeholder="placeholder_allow_name" placeholder="Напр. Доплата 1 или Премия">
-                        </div>
-                        <div class="field">
-                            <label data-i18n="label_allow_schedule">Когда начисляется</label>
-                            <select id="allow-schedule"></select>
-                        </div>
-                    </div>
-                    <div class="grid-2" style="margin-top:8px;">
-                        <div class="field">
-                            <label data-i18n="label_allow_type">Способ расчёта</label>
-                            <select id="allow-type">
-                                <option value="fixed" data-i18n="allow_type_fixed">Фикс. сумма (₸)</option>
-                                <option value="mrp" data-i18n="allow_type_mrp">В МРП (2027: 4 693 ₸)</option>
-                                <option value="percent_base" data-i18n="allow_type_pct_base">% от основной оплаты</option>
-                            </select>
-                        </div>
-                        <div class="field">
-                            <label data-i18n="label_allow_value">Значение (₸, МРП или %)</label>
-                            <input type="number" id="allow-value" min="0" step="0.5" placeholder="0">
-                        </div>
-                    </div>
-                    <button type="button" class="btn-secondary-full" style="margin-top:8px;" onclick="addCustomAllowance()" data-i18n="btn_add_allowance">
-                        + Добавить доплату
-                    </button>
-                </div>
+                                <div class="summary-sub">
+                                    <div class="sub-item">
+                                        <span class="summary-label" data-i18n="summary_gross">Всего начислено (Gross)</span>
+                                        <span class="sub-val" id="res-gross">0 ₸</span>
+                                    </div>
+                                    <div class="sub-item" style="text-align: right">
+                                        <span class="summary-label" data-i18n="summary_tax">Налоги и удержания</span>
+                                        <span class="sub-val" style="color: #fca5a5" id="res-tax">0 ₸</span>
+                                    </div>
+                                </div>
 
-                <div id="custom-allowances-list" class="custom-deductions-list"></div>
-            </section>
-
-            <!-- Универсальные обезличенные удержания -->
-            <section class="card gsap-reveal" id="deductions-card">
-                <div class="card-title" data-i18n="card_custom_deductions">Дополнительные удержания</div>
-                <div class="field-hint" style="margin-top: -6px; margin-bottom: 12px;" data-i18n="deductions_hint">
-                    Добавьте любые удержания без привязки к категориям: фиксированной суммой или процентом от Gross / Net.
-                </div>
-
-                <div class="deduction-form">
-                    <div class="field">
-                        <label data-i18n="label_deduct_name">Название (необязательно)</label>
-                        <input type="text" id="deduct-name" data-i18n-placeholder="placeholder_deduct_name" placeholder="Напр. Удержание 1">
-                    </div>
-                    <div class="grid-2">
-                        <div class="field">
-                            <label data-i18n="label_deduct_type">Способ расчёта</label>
-                            <select id="deduct-type">
-                                <option value="fixed" data-i18n="deduct_type_fixed">Фикс. сумма (₸)</option>
-                                <option value="percent_gross" data-i18n="deduct_type_pct_gross">% от Gross (до налогов)</option>
-                                <option value="percent_net" data-i18n="deduct_type_pct_net">% от Net (после налогов)</option>
-                            </select>
-                        </div>
-                        <div class="field">
-                            <label data-i18n="label_deduct_value">Значение (₸ или %)</label>
-                            <input type="number" id="deduct-value" min="0" step="0.1" placeholder="0">
-                        </div>
-                    </div>
-                    <button type="button" class="btn-secondary-full" onclick="addCustomDeduction()" data-i18n="btn_add_deduction">
-                        + Добавить удержание
-                    </button>
-                </div>
-
-                <div id="custom-deductions-list" class="custom-deductions-list"></div>
-            </section>
-
-            <section class="summary gsap-reveal">
-                <div class="summary-label" data-i18n="summary_net">Зарплата на руки (Net)</div>
-                <div class="summary-value" id="res-net">0 ₸</div>
-
-                <div class="summary-sub">
-                    <div class="sub-item">
-                        <span class="summary-label" data-i18n="summary_gross">Всего начислено (Gross)</span>
-                        <span class="sub-val" id="res-gross">0 ₸</span>
-                    </div>
-                    <div class="sub-item" style="text-align: right">
-                        <span class="summary-label" data-i18n="summary_tax">Налоги и удержания</span>
-                        <span class="sub-val" style="color: #fca5a5" id="res-tax">0 ₸</span>
+                                <div class="summary-quick-actions">
+                                    <button type="button" class="summary-action-btn" onclick="openTabByName('details')" data-i18n="tab_details">Детализация</button>
+                                    <button type="button" class="summary-action-btn primary" onclick="exportPayslipPNG()" data-i18n="btn_export_png">Скачать PNG</button>
+                                </div>
+                            </section>
+                        </aside>
                     </div>
                 </div>
-            </section>
+
+                <!-- TAB 3: YEARLY PLANNER & UPLOAD (2027) -->
+                <div id="tab-yearly" class="tab-panel" style="display: none;">
+                    <section class="card">
+                        <div class="card-title" data-i18n="yearly_upload_title">Загрузка годового плана часов (2027)</div>
+                        <div class="field-hint" style="margin-top: -6px; margin-bottom: 14px;" data-i18n="yearly_upload_desc">
+                            Загрузите рабочий график в PDF, Excel (.xlsx/.xls), CSV, JSON или фото — Tabys извлечёт часы по месяцам (включая выбор смены, если их несколько) и рассчитает доход за весь год с учётом всех доплат.
+                        </div>
+
+                        <input type="file" id="yearly-file-input" accept=".pdf,.xlsx,.xls,.csv,.tsv,.json,.png,.jpg,.jpeg,.webp" style="display:none" onchange="handleYearlyFileUpload(event)">
+
+                        <div class="upload-dropzone" id="yearly-dropzone" onclick="document.getElementById('yearly-file-input').click()">
+                            <div class="upload-icon">📄</div>
+                            <div class="upload-title" data-i18n="upload_drop_title">Нажмите или перетащите файл (PDF / Excel / CSV / Фото)</div>
+                            <div class="upload-sub" data-i18n="upload_drop_sub">Поддерживаются цифровые и сканированные PDF, Excel с несколькими сменами и шаблон CSV</div>
+                            <div class="ocr-progress-wrap" id="yearly-progress-wrap">
+                                <div class="ocr-progress-track">
+                                    <div class="ocr-progress-fill" id="yearly-progress-bar"></div>
+                                </div>
+                            </div>
+                            <div class="upload-status" id="yearly-upload-status"></div>
+                        </div>
+
+                        <div id="yearly-shift-picker" class="shift-picker-box" style="display: none;">
+                            <div class="shift-picker-header">
+                                <span class="shift-picker-title" data-i18n="shift_picker_title">Найдены смены в файле — выберите вашу:</span>
+                                <button type="button" class="btn-ghost" id="btn-rotate-rescan" style="display:none; padding:5px 10px; font-size:11.5px;" onclick="rescanLastPdfRotated()" data-i18n="btn_rotate_rescan">↻ Повернуть скан</button>
+                            </div>
+                            <div id="yearly-shift-chips" class="shift-chips"></div>
+                        </div>
+
+                        <div class="yearly-toolbar">
+                            <button type="button" class="btn-ghost" onclick="toggleYearlyPasteBox()" data-i18n="btn_paste_excel">📋 Вставить из Excel</button>
+                            <button type="button" class="btn-ghost" onclick="downloadYearlyTemplateCSV()" data-i18n="btn_download_tpl">⬇ Шаблон CSV</button>
+                            <button type="button" class="btn-ghost" onclick="exportYearlyCSV()" data-i18n="btn_export_csv">⬆ Экспорт часов</button>
+                            <button type="button" class="btn-ghost" onclick="fillYearlyWithNorms2027()" data-i18n="btn_fill_norms">↺ По норме 2027</button>
+                        </div>
+
+                        <div id="yearly-paste-box" class="paste-box" style="display: none;">
+                            <textarea id="yearly-paste-input" data-i18n-placeholder="paste_excel_placeholder" placeholder="Скопируйте строки из Excel (Месяц, Норма, Отработано, Праздн., Ночные...) и вставьте сюда"></textarea>
+                            <button type="button" class="btn-accent" onclick="applyPastedYearlyData()" data-i18n="btn_apply_paste">Применить вставленные данные</button>
+                        </div>
+
+                        <div class="yearly-table-wrap">
+                            <table class="yearly-table">
+                                <thead id="yearly-table-head"></thead>
+                                <tbody id="yearly-table-body"></tbody>
+                                <tfoot id="yearly-table-foot"></tfoot>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- TAB 4: DETAILS & EXPORT PAYSLIP -->
+                <div id="tab-details" class="tab-panel" style="display: none;">
+                    <section class="card">
+                        <div class="card-header-row">
+                            <div class="card-title" data-i18n="card_export_payslip">Расчётный листок</div>
+                            <div class="export-actions-bar">
+                                <button type="button" class="btn-accent" onclick="exportPayslipPNG()" data-i18n="btn_export_png">Скачать PNG</button>
+                                <button type="button" class="btn-ghost" id="btn-copy-summary" onclick="copyPayslipText()" data-i18n="btn_copy_text">Скопировать сводку</button>
+                            </div>
+                        </div>
+                        <div class="rate-metrics-grid" style="margin-top: 8px;">
+                            <div class="metric-tile" style="box-shadow:none; background:var(--bg-subtle);">
+                                <div class="metric-tile-label" data-i18n="metric_hour_net">Стоимость 1 часа (Net)</div>
+                                <div class="metric-tile-value" id="det-hour-net">0 ₸</div>
+                            </div>
+                            <div class="metric-tile" style="box-shadow:none; background:var(--bg-subtle);">
+                                <div class="metric-tile-label" data-i18n="metric_day_net">Стоимость 1 дня (Net)</div>
+                                <div class="metric-tile-value" id="det-day-net">0 ₸</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="details-split-grid">
+                        <section class="card">
+                            <div class="card-title" data-i18n="card_gross">Начисления</div>
+                            <div id="detailed-gross"></div>
+                        </section>
+
+                        <section class="card">
+                            <div class="card-title" data-i18n="card_taxes_alimony">Налоги и удержания</div>
+                            <div id="detailed-taxes"></div>
+                        </section>
+                    </div>
+                </div>
+
+                <!-- TAB 5: BUDGET & FINANCIAL GOALS -->
+                <div id="tab-expenses" class="tab-panel" style="display: none;">
+                    <div id="savings-panel" class="savings-card" style="display: none;"></div>
+
+                    <div class="budget-split-grid">
+                        <div class="budget-left-col">
+                            <section class="budget-visualization">
+                                <div class="donut-container">
+                                    <svg class="donut-svg" width="190" height="190" viewBox="0 0 200 200">
+                                        <circle class="donut-ring" cx="100" cy="100" r="85"></circle>
+                                        <g id="donut-segments-container"></g>
+                                    </svg>
+                                    <div class="donut-text">
+                                        <span id="donut-pct" class="donut-percent">0%</span>
+                                        <span class="donut-label" data-i18n="free_pct_label">Свободно</span>
+                                    </div>
+                                </div>
+                                <div class="legend">
+                                    <div class="legend-item">
+                                        <div class="dot dot-income"></div>
+                                        <span data-i18n="legend_income">Доход</span>
+                                    </div>
+                                    <div class="legend-item">
+                                        <div class="dot dot-expenses"></div>
+                                        <span data-i18n="legend_expenses">Расходы</span>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <section class="budget-summary">
+                                <div class="summary-label" data-i18n="label_free_balance">Свободный остаток (Доход - Расходы)</div>
+                                <div class="budget-free" id="res-free-balance">0 ₸</div>
+                                <div class="summary-sub">
+                                    <div class="sub-item">
+                                        <span class="summary-label" data-i18n="label_total_expenses">Расходы в месяце</span>
+                                        <span class="sub-val" id="res-total-expenses">0 ₸</span>
+                                    </div>
+                                    <div class="sub-item" style="text-align:right;">
+                                        <span class="summary-label" data-i18n="label_can_save">Статус бюджета</span>
+                                        <span class="sub-val" id="res-reducible-total">—</span>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <!-- Финансовые цели (Копилка) -->
+                            <section class="card">
+                                <div class="card-title" data-i18n="card_goals">Финансовые цели (Копилка)</div>
+                                <div class="field-hint" style="margin-top:-6px; margin-bottom:12px;" data-i18n="goals_hint">
+                                    Задайте цель и сумму — Tabys рассчитает, за сколько месяцев вы накопите её из свободного остатка.
+                                </div>
+                                <div class="field">
+                                    <label data-i18n="label_goal_name">Название цели</label>
+                                    <input type="text" id="goal-name" data-i18n-placeholder="placeholder_goal_name" placeholder="Напр. Подушка безопасности или Отпуск">
+                                </div>
+                                <div class="grid-2" style="margin-top:8px;">
+                                    <div class="field">
+                                        <label data-i18n="label_goal_target">Целевая сумма (₸)</label>
+                                        <input type="number" id="goal-target" min="0" placeholder="1000000">
+                                    </div>
+                                    <div class="field">
+                                        <label data-i18n="label_goal_saved">Уже накоплено (₸)</label>
+                                        <input type="number" id="goal-saved" min="0" placeholder="0">
+                                    </div>
+                                </div>
+                                <button type="button" class="btn-secondary-full" style="margin-top:10px;" onclick="addGoal()" data-i18n="btn_add_goal">+ Добавить цель</button>
+                                <div id="goals-list" class="goals-list"></div>
+                            </section>
+                        </div>
+
+                        <div class="budget-right-col">
+                            <section class="card">
+                                <div class="card-title" data-i18n="tab_expenses_title">Добавить расход / кредит</div>
+                                <div class="grid-2">
+                                    <div class="field">
+                                        <label data-i18n="label_exp_name">Название</label>
+                                        <input type="text" id="exp-name" data-i18n-placeholder="placeholder_exp" placeholder="Напр. Аренда или Кредит">
+                                    </div>
+                                    <div class="field">
+                                        <label data-i18n="label_category">Категория</label>
+                                        <select id="exp-category">
+                                            <option value="credits" data-i18n="cat_credits">Кредиты</option>
+                                            <option value="utilities" data-i18n="cat_utilities">Комуслуги</option>
+                                            <option value="education" data-i18n="cat_education">Обучение</option>
+                                            <option value="shopping" data-i18n="cat_shopping">Шопинг</option>
+                                            <option value="entertainment" data-i18n="cat_entertainment">Развлечения</option>
+                                            <option value="events" data-i18n="cat_events">Мероприятия</option>
+                                            <option value="food" data-i18n="cat_food">Продукты</option>
+                                            <option value="other" data-i18n="cat_other">Прочее</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="grid-2" style="margin-top: 8px;">
+                                    <div class="field">
+                                        <label data-i18n="label_exp_amount">Сумма платежа (₸)</label>
+                                        <input type="number" id="exp-amount" min="0" placeholder="0">
+                                    </div>
+                                    <div class="field">
+                                        <label data-i18n="label_exp_type">Тип расхода</label>
+                                        <select id="exp-type" onchange="toggleTermField()">
+                                            <option value="regular" data-i18n="exp_type_reg">Регулярный (Всегда)</option>
+                                            <option value="credit" data-i18n="exp_type_credit">Кредит (Срок)</option>
+                                            <option value="once" data-i18n="exp_type_once">Разовый (В этом месяце)</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div id="term-field" class="field" style="display: none; margin-top: 10px;">
+                                    <label data-i18n="label_exp_term">Срок (мес.)</label>
+                                    <input type="number" id="exp-term" min="1" placeholder="12">
+                                </div>
+
+                                <button type="button" class="btn-add" onclick="addExpense()" data-i18n="btn_add_exp" style="margin-top: 14px;">+ Добавить в список</button>
+                            </section>
+
+                            <section class="card">
+                                <div class="card-title" data-i18n="card_your_expenses">Ваши обязательства</div>
+                                <div id="expenses-list"></div>
+                            </section>
+                        </div>
+                    </div>
+                </div>
+
+                <footer>
+                    <div class="config-meta" id="footer-meta">
+                        <span data-i18n="footer_mrp">МРП 2027</span>: 4 693 ₸ •
+                        <span data-i18n="footer_mzp">МЗП 2027</span>: 110 000 ₸ •
+                        <span data-i18n="footer_deduction">Вычет (30 МРП)</span>: 140 790 ₸
+                    </div>
+                    <div class="footer-donate">
+                        <button type="button" class="footer-info-btn" onclick="toggleAnnouncementModal(true)" data-i18n="footer_whats_new">✨ Что нового</button>
+                        <button type="button" class="footer-donate-btn" onclick="toggleDonateModal(true)" data-i18n="donate_title">Угостить разработчика чаем ☕</button>
+                    </div>
+                </footer>
+            </main>
         </div>
 
-        <!-- TAB 3: YEARLY PLANNER & UPLOAD (2027) -->
-        <div id="tab-yearly" style="display: none;">
-            <section class="card">
-                <div class="card-title" data-i18n="yearly_upload_title">Загрузка годового плана часов (2027)</div>
-                <div class="field-hint" style="margin-top: -6px; margin-bottom: 14px;" data-i18n="yearly_upload_desc">
-                    Загрузите рабочий график в PDF, Excel (.xlsx/.xls), CSV, JSON или фото — Tabys извлечёт часы по месяцам (включая выбор смены, если их несколько) и рассчитает доход за весь год с учётом всех доплат.
-                </div>
-
-                <input type="file" id="yearly-file-input" accept=".pdf,.xlsx,.xls,.csv,.tsv,.json,.png,.jpg,.jpeg,.webp" style="display:none" onchange="handleYearlyFileUpload(event)">
-
-                <div class="upload-dropzone" id="yearly-dropzone" onclick="document.getElementById('yearly-file-input').click()">
-                    <div class="upload-icon">📄</div>
-                    <div class="upload-title" data-i18n="upload_drop_title">Нажмите или перетащите файл (PDF / Excel / CSV / Фото)</div>
-                    <div class="upload-sub" data-i18n="upload_drop_sub">Поддерживаются цифровые и сканированные PDF, Excel с несколькими сменами и шаблон CSV</div>
-                    <div class="ocr-progress-wrap" id="yearly-progress-wrap">
-                        <div class="ocr-progress-track">
-                            <div class="ocr-progress-fill" id="yearly-progress-bar"></div>
-                        </div>
-                    </div>
-                    <div class="upload-status" id="yearly-upload-status"></div>
-                </div>
-
-                <!-- Выбор смены (появляется, если в загруженном файле несколько смен/вахт) -->
-                <div id="yearly-shift-picker" class="shift-picker-box" style="display: none;">
-                    <div class="shift-picker-header">
-                        <span class="shift-picker-title" data-i18n="shift_picker_title">Найдены смены в файле — выберите вашу:</span>
-                        <button type="button" class="btn-ghost" id="btn-rotate-rescan" style="display:none; padding:5px 10px; font-size:11.5px;" onclick="rescanLastPdfRotated()" data-i18n="btn_rotate_rescan">↻ Повернуть скан</button>
-                    </div>
-                    <div id="yearly-shift-chips" class="shift-chips"></div>
-                </div>
-
-                <div class="yearly-toolbar">
-                    <button type="button" class="btn-ghost" onclick="toggleYearlyPasteBox()" data-i18n="btn_paste_excel">📋 Вставить из Excel</button>
-                    <button type="button" class="btn-ghost" onclick="downloadYearlyTemplateCSV()" data-i18n="btn_download_tpl">⬇ Шаблон CSV</button>
-                    <button type="button" class="btn-ghost" onclick="exportYearlyCSV()" data-i18n="btn_export_csv">⬆ Экспорт часов</button>
-                    <button type="button" class="btn-ghost" onclick="fillYearlyWithNorms2027()" data-i18n="btn_fill_norms">↺ По норме 2027</button>
-                </div>
-
-                <!-- Быстрая вставка таблицы из Excel -->
-                <div id="yearly-paste-box" class="paste-box" style="display: none;">
-                    <textarea id="yearly-paste-input" data-i18n-placeholder="paste_excel_placeholder" placeholder="Скопируйте строки из Excel (Месяц, Норма, Отработано, Праздн., Ночные...) и вставьте сюда"></textarea>
-                    <button type="button" class="btn-accent" onclick="applyPastedYearlyData()" data-i18n="btn_apply_paste">Применить вставленные данные</button>
-                </div>
-
-                <div class="yearly-table-wrap">
-                    <table class="yearly-table">
-                        <thead id="yearly-table-head"></thead>
-                        <tbody id="yearly-table-body"></tbody>
-                        <tfoot id="yearly-table-foot"></tfoot>
-                    </table>
-                </div>
-            </section>
-        </div>
-
-        <!-- TAB 4: DETAILS & EXPORT PAYSLIP -->
-        <div id="tab-details" style="display: none;">
-            <section class="card">
-                <div class="card-header-row">
-                    <div class="card-title" data-i18n="card_export_payslip">Расчётный листок</div>
-                    <div class="export-actions-bar">
-                        <button type="button" class="btn-accent" onclick="exportPayslipPNG()" data-i18n="btn_export_png">Скачать PNG</button>
-                        <button type="button" class="btn-ghost" id="btn-copy-summary" onclick="copyPayslipText()" data-i18n="btn_copy_text">Скопировать сводку</button>
-                    </div>
-                </div>
-                <div class="rate-metrics-grid" style="margin-top: 8px;">
-                    <div class="metric-tile" style="box-shadow:none; background:var(--bg-subtle);">
-                        <div class="metric-tile-label" data-i18n="metric_hour_net">Стоимость 1 часа (Net)</div>
-                        <div class="metric-tile-value" id="det-hour-net">0 ₸</div>
-                    </div>
-                    <div class="metric-tile" style="box-shadow:none; background:var(--bg-subtle);">
-                        <div class="metric-tile-label" data-i18n="metric_day_net">Стоимость 1 дня (Net)</div>
-                        <div class="metric-tile-value" id="det-day-net">0 ₸</div>
-                    </div>
-                </div>
-            </section>
-
-            <section class="card">
-                <div class="card-title" data-i18n="card_gross">Начисления</div>
-                <div id="detailed-gross"></div>
-            </section>
-
-            <section class="card">
-                <div class="card-title" data-i18n="card_taxes_alimony">Налоги и удержания</div>
-                <div id="detailed-taxes"></div>
-            </section>
-        </div>
-
-        <!-- TAB 5: BUDGET & FINANCIAL GOALS -->
-        <div id="tab-expenses" style="display: none;">
-            <div id="savings-panel" class="savings-card" style="display: none;"></div>
-
-            <section class="budget-visualization">
-                <div class="donut-container">
-                    <svg class="donut-svg" width="190" height="190" viewBox="0 0 200 200">
-                        <circle class="donut-ring" cx="100" cy="100" r="85"></circle>
-                        <g id="donut-segments-container"></g>
-                    </svg>
-                    <div class="donut-text">
-                        <span id="donut-pct" class="donut-percent">0%</span>
-                        <span class="donut-label" data-i18n="free_pct_label">Свободно</span>
-                    </div>
-                </div>
-                <div class="legend">
-                    <div class="legend-item">
-                        <div class="dot dot-income"></div>
-                        <span data-i18n="legend_income">Доход</span>
-                    </div>
-                    <div class="legend-item">
-                        <div class="dot dot-expenses"></div>
-                        <span data-i18n="legend_expenses">Расходы</span>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Финансовые цели (Копилка) -->
-            <section class="card">
-                <div class="card-title" data-i18n="card_goals">Финансовые цели (Копилка)</div>
-                <div class="field-hint" style="margin-top:-6px; margin-bottom:12px;" data-i18n="goals_hint">
-                    Задайте цель и сумму — Tabys рассчитает, за сколько месяцев вы накопите её из свободного остатка.
-                </div>
-
-                <div class="grid-3">
-                    <div class="field" style="grid-column: span 3;">
-                        <label data-i18n="label_goal_name">Название цели</label>
-                        <input type="text" id="goal-name" data-i18n-placeholder="placeholder_goal_name" placeholder="Напр. Подушка безопасности или Отпуск">
-                    </div>
-                </div>
-                <div class="grid-2" style="margin-top:8px;">
-                    <div class="field">
-                        <label data-i18n="label_goal_target">Целевая сумма (₸)</label>
-                        <input type="number" id="goal-target" min="0" placeholder="1000000">
-                    </div>
-                    <div class="field">
-                        <label data-i18n="label_goal_saved">Уже накоплено (₸)</label>
-                        <input type="number" id="goal-saved" min="0" placeholder="0">
-                    </div>
-                </div>
-                <button type="button" class="btn-secondary-full" style="margin-top:10px;" onclick="addGoal()" data-i18n="btn_add_goal">+ Добавить цель</button>
-
-                <div id="goals-list" class="goals-list"></div>
-            </section>
-
-            <!-- Добавить расход -->
-            <section class="card">
-                <div class="card-title" data-i18n="tab_expenses_title">Добавить расход / кредит</div>
-
-                <div class="grid-2">
-                    <div class="field">
-                        <label data-i18n="label_exp_name">Название</label>
-                        <input type="text" id="exp-name" data-i18n-placeholder="placeholder_exp" placeholder="Напр. Аренда или Кредит">
-                    </div>
-                    <div class="field">
-                        <label data-i18n="label_category">Категория</label>
-                        <select id="exp-category">
-                            <option value="credits" data-i18n="cat_credits">Кредиты</option>
-                            <option value="utilities" data-i18n="cat_utilities">Комуслуги</option>
-                            <option value="education" data-i18n="cat_education">Обучение</option>
-                            <option value="shopping" data-i18n="cat_shopping">Шопинг</option>
-                            <option value="entertainment" data-i18n="cat_entertainment">Развлечения</option>
-                            <option value="events" data-i18n="cat_events">Мероприятия</option>
-                            <option value="food" data-i18n="cat_food">Продукты</option>
-                            <option value="other" selected data-i18n="cat_other">Прочее</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="grid-2" style="margin-top:10px;">
-                    <div class="field">
-                        <label data-i18n="label_exp_amount">Сумма платежа (₸)</label>
-                        <input type="number" id="exp-amount" min="0" placeholder="0">
-                    </div>
-                    <div class="field">
-                        <label data-i18n="label_exp_type">Тип расхода</label>
-                        <select id="exp-type" onchange="toggleTermField()">
-                            <option value="regular" data-i18n="exp_type_reg">Регулярный (Всегда)</option>
-                            <option value="credit" data-i18n="exp_type_credit">Кредит (Срок)</option>
-                            <option value="once" data-i18n="exp_type_once">Разовый (В этом месяце)</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div id="term-field" class="field" style="display: none; margin-top: 10px;">
-                    <label data-i18n="label_exp_term">Срок (мес.)</label>
-                    <input type="number" id="exp-term" min="1" placeholder="12">
-                </div>
-
-                <button class="btn-add" onclick="addExpense()" data-i18n="btn_add_exp" style="margin-top: 14px;">+ Добавить в список</button>
-            </section>
-
-            <section class="card">
-                <div class="card-title" data-i18n="card_your_expenses">Ваши обязательства</div>
-                <div id="expenses-list"></div>
-            </section>
-
-            <section class="budget-summary">
-                <div class="summary-label" data-i18n="label_free_balance">Свободный остаток (Доход - Расходы)</div>
-                <div class="budget-free" id="res-free-balance">0 ₸</div>
-                <div class="summary-sub">
-                    <div class="sub-item">
-                        <span class="summary-label" data-i18n="label_total_expenses">Расходы в месяце</span>
-                        <span class="sub-val" id="res-total-expenses">0 ₸</span>
-                    </div>
-                    <div class="sub-item" style="text-align:right;">
-                        <span class="summary-label" data-i18n="label_can_save">Статус бюджета</span>
-                        <span class="sub-val" id="res-reducible-total">—</span>
-                    </div>
-                </div>
-            </section>
-        </div>
-
-        <footer>
-            <div class="config-meta" id="footer-meta">
-                <span data-i18n="footer_mrp">МРП 2027</span>: 4 693 ₸ •
-                <span data-i18n="footer_mzp">МЗП 2027</span>: 110 000 ₸ •
-                <span data-i18n="footer_deduction">Вычет (30 МРП)</span>: 140 790 ₸
-            </div>
-            <div class="footer-donate">
-                <button type="button" class="footer-info-btn" onclick="toggleAnnouncementModal(true)" data-i18n="footer_whats_new">✨ Что нового</button>
-                <button type="button" class="footer-donate-btn" onclick="toggleDonateModal(true)" data-i18n="donate_title">Угостить разработчика чаем ☕</button>
-            </div>
-        </footer>
+        <!-- MOBILE BOTTOM TAB BAR (iOS / WhatsApp / YouTube style, visible < 1024px) -->
+        <nav class="mobile-bottom-nav" aria-label="Нижняя навигация">
+            <button type="button" class="bnav-item active" data-tab="dashboard" onclick="openTabByName('dashboard')">
+                <span class="bnav-icon-pill">
+                    <svg class="bnav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+                </span>
+                <span class="bnav-label" data-i18n="nav_short_dashboard">Обзор</span>
+            </button>
+            <button type="button" class="bnav-item" data-tab="calc" onclick="openTabByName('calc')">
+                <span class="bnav-icon-pill">
+                    <svg class="bnav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/><line x1="8" y1="19" x2="16" y2="19"/></svg>
+                </span>
+                <span class="bnav-label" data-i18n="nav_short_calc">Расчёт</span>
+            </button>
+            <button type="button" class="bnav-item" data-tab="yearly" onclick="openTabByName('yearly')">
+                <span class="bnav-icon-pill">
+                    <svg class="bnav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                </span>
+                <span class="bnav-label" data-i18n="nav_short_yearly">Год</span>
+            </button>
+            <button type="button" class="bnav-item" data-tab="details" onclick="openTabByName('details')">
+                <span class="bnav-icon-pill">
+                    <svg class="bnav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+                </span>
+                <span class="bnav-label" data-i18n="nav_short_details">Детали</span>
+            </button>
+            <button type="button" class="bnav-item" data-tab="expenses" onclick="openTabByName('expenses')">
+                <span class="bnav-icon-pill">
+                    <svg class="bnav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+                </span>
+                <span class="bnav-label" data-i18n="nav_short_expenses">Бюджет</span>
+            </button>
+        </nav>
     </div>
 
     <!-- Анонс обновления 2027 -->
     <div id="announcement-modal-overlay" class="donate-modal-overlay" onclick="dismissAnnouncementModal()">
         <div class="announcement-modal-card" onclick="event.stopPropagation()">
-            <button class="donate-modal-close" onclick="dismissAnnouncementModal()" aria-label="Закрыть">✕</button>
+            <button type="button" class="donate-modal-close" onclick="dismissAnnouncementModal()" aria-label="Закрыть">✕</button>
             <div class="announcement-badge" data-i18n="announce_badge">ОБНОВЛЕНИЕ • TABYS 2027</div>
             <h2 class="announcement-title" data-i18n="announce_title">Добро пожаловать в обновлённый Tabys 2027!</h2>
             <p class="announcement-lead" data-i18n="announce_lead">
@@ -827,7 +996,7 @@
                     <span class="announce-icon">⚙️</span>
                     <div>
                         <strong data-i18n="announce_item4_title">Полная универсальность и перенос данных</strong>
-                        <span data-i18n="announce_item4_desc">Обезличенные удержания, редактируемые налоги и автоматическое сохранение ваших расходов.</span>
+                        <span data-i18n="announce_item4_desc">Обезличенные удержания, редактируемые налоги, гибкие параметры вахты и автоматическое сохранение ваших расходов.</span>
                     </div>
                 </li>
             </ul>
@@ -840,7 +1009,7 @@
     <!-- Модалка подтверждения импорта расчётного листка -->
     <div id="payslip-modal-overlay" class="donate-modal-overlay" onclick="togglePayslipModal(false)">
         <div class="payslip-modal-card" onclick="event.stopPropagation()">
-            <button class="donate-modal-close" onclick="togglePayslipModal(false)" aria-label="Закрыть">✕</button>
+            <button type="button" class="donate-modal-close" onclick="togglePayslipModal(false)" aria-label="Закрыть">✕</button>
             <div class="announcement-badge" data-i18n="payslip_modal_badge">АВТОРАЗБОР РАСЧЁТНОГО ЛИСТКА</div>
             <h2 class="announcement-title" data-i18n="payslip_modal_title">Найдены параметры компании</h2>
             <p class="announcement-lead" data-i18n="payslip_modal_lead">
@@ -856,7 +1025,7 @@
     <!-- Donate QR Modal -->
     <div id="donate-modal-overlay" class="donate-modal-overlay" onclick="toggleDonateModal(false)">
         <div class="donate-modal-card" onclick="event.stopPropagation()">
-            <button class="donate-modal-close" onclick="toggleDonateModal(false)" aria-label="Закрыть">✕</button>
+            <button type="button" class="donate-modal-close" onclick="toggleDonateModal(false)" aria-label="Закрыть">✕</button>
             <div class="donate-modal-title" data-i18n="donate_title">Угостить разработчика чаем ☕</div>
             <img src="donate-qr.png" alt="Donate QR" class="donate-qr-img">
             <div class="donate-modal-sub" data-i18n="donate_sub">Отсканируйте QR в приложении банка</div>
