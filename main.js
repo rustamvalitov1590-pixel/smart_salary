@@ -10,8 +10,8 @@ const CONFIG = {
     OPV_MAX_MZP: 50,                // Предел ОПВ: 50 МЗП (5 500 000 ₸)
     VOSMS_MAX_MZP: 20,              // Предел ВОСМС: 20 МЗП (2 200 000 ₸)
     SICK_LEAVE_MAX_MRP: 25,         // Предел больничного (ст. 133 ТК РК): 25 МРП (117 325 ₸)
-    AVG_WORK_DAYS_2027: 20.50,      // 246 раб. дней / 12 мес (5-дневка)
-    AVG_WORK_HOURS_2027: 164.00,    // 1 968 раб. часов / 12 мес (40-часовая неделя)
+    AVG_WORK_DAYS_2027: 20.58,      // 247 раб. дней / 12 мес (5-дневка, ст. 84 ТК РК)
+    AVG_WORK_HOURS_2027: 164.67,    // 1 976 раб. часов / 12 мес (40-часовая неделя)
     AVG_CAL_DAYS_2027: 29.33        // Среднемесячное кол-во кал. дней без праздников (РК 2027)
 };
 
@@ -27,8 +27,8 @@ const DEFAULT_RATES = {
     overtimeMult: 1.5
 };
 
-// Официальный баланс рабочего времени РК на 2027 год (5-дневка, 40 ч/нед, итого 246 дн. = 1 968 ч)
-const NORMS_2027 = [144, 160, 144, 176, 136, 176, 168, 176, 176, 160, 176, 176];
+// Официальный баланс рабочего времени РК на 2027 год (5-дневка, 40 ч/нед, итого 247 дн. = 1 976 ч)
+const NORMS_2027 = [144, 160, 144, 176, 144, 176, 168, 176, 176, 160, 176, 176];
 
 // Национальные и государственные праздники РК 2027 (не включаются в дни отпуска по ст. 90 ТК РК)
 const STATE_HOLIDAYS_2027 = new Set([
@@ -40,11 +40,11 @@ const STATE_HOLIDAYS_2027 = new Set([
     '2027-12-16'
 ]);
 
-// Все нерабочие будние дни 2027 (праздники + переносы + 7 янв Рождество + перенос 17 мая) для 5-дневки
+// Все нерабочие будние дни 2027 (праздники + переносы + 7 янв Рождество; Курбан-айт 16 мая вс не переносится)
 const NON_WORKING_WEEKDAYS_2027 = new Set([
     '2027-01-01', '2027-01-04', '2027-01-07',
     '2027-03-08', '2027-03-15', '2027-03-22', '2027-03-23', '2027-03-24',
-    '2027-05-03', '2027-05-07', '2027-05-10', '2027-05-17',
+    '2027-05-03', '2027-05-07', '2027-05-10',
     '2027-07-06',
     '2027-10-25',
     '2027-12-16'
@@ -60,6 +60,30 @@ const TRANSLATIONS = {
         tab_yearly: "План на год",
         tab_details: "Детализация",
         tab_expenses: "Бюджет и цели",
+        payslip_card_title: "Автонастройка по расчётному листку",
+        payslip_card_sub: "Загрузите расчётный лист (PDF, Excel или фото) — Tabys сам найдёт оклад, премию, все доплаты и удержания вашей компании.",
+        btn_upload_payslip: "📄 Загрузить листок",
+        privacy_local_note: "🔒 Файл обрабатывается локально в браузере и никуда не отправляется",
+        payslip_modal_badge: "АВТОРАЗБОР РАСЧЁТНОГО ЛИСТКА",
+        payslip_modal_title: "Найдены параметры компании",
+        payslip_modal_lead: "Проверьте найденные данные, отметьте нужные доплаты и удержания — они применятся ко всем расчётам и годовому прогнозу.",
+        btn_apply_payslip: "Применить в калькулятор",
+        payslip_parsing: "Разбираем файл…",
+        payslip_err: "Не удалось прочитать расчётный листок. Попробуйте PDF, Excel или чёткое фото.",
+        payslip_applied: "✓ Параметры из расчётного листка применены!",
+        payslip_none_found: "Не удалось распознать строки начислений в этом файле.",
+        payslip_stat_salary: "Оклад (Gross)",
+        payslip_stat_mode: "Формат работы",
+        payslip_stat_bonus: "Премия",
+        payslip_stat_shift_rate: "Суточные / вахта",
+        payslip_stat_hours: "Отработано часов",
+        payslip_apply_hours: "Заполнить часы за {month}",
+        payslip_found_joint: "Совмещение / дополнительная надбавка",
+        payslip_found_resort: "Курортно-санаторные / матпомощь к отпуску",
+        payslip_found_allowances: "Найденные доплаты и премии компании",
+        payslip_found_deductions: "Найденные удержания (кроме налогов)",
+        payslip_every_month: "Каждый месяц",
+        payslip_only_month: "Только {month}",
         card_work_mode: "Формат работы",
         mode_office: "Офис",
         mode_shift: "Вахта",
@@ -69,7 +93,7 @@ const TRANSLATIONS = {
         label_salary: "Оклад (Gross, ₸)",
         label_month: "Месяц 2027",
         label_bonus_percent: "Премия (%)",
-        label_other_gross: "Прочие начисления (Gross, ₸)",
+        label_other_gross: "Разовое начисление (Gross, ₸)",
         label_rates_settings: "Настройки налогов и коэффициентов (2027)",
         sub_rates_settings: "По умолчанию ставки РК 2027 — можно изменить под любые условия",
         label_opv_rate: "ОПВ (%)",
@@ -84,19 +108,20 @@ const TRANSLATIONS = {
         label_overtime_mult: "Сверхур. (×)",
         btn_reset_rates: "Сбросить по умолчанию (РК 2027)",
         label_joint: "Дополнительная надбавка (%)",
-        sub_joint: "Процентная доплата к окладу за весь месяц или период",
+        sub_joint: "Процентная доплата к окладу (по часам, периоду или за весь месяц)",
         label_joint_percent: "Процент надбавки (%)",
+        label_joint_hours: "Часы надбавки (ч, необязательно)",
         label_joint_period: "Период с",
         label_joint_period_end: "Период по",
-        joint_period_hint: "* Необязательно. Если даты не указаны — надбавка считается за весь месяц",
+        joint_period_hint: "* Укажите точные часы либо даты. Если оставить пустым — надбавка считается за все отработанные часы месяца",
         label_vacation: "Отпускные и курортно-санаторные",
         sub_vacation: "Учитывает формат работы (Офис — раб. дни, Вахта — Правила №908)",
         label_vac_start: "Начало отпуска",
         label_vac_end: "Конец отпуска",
         label_avg_daily_wage: "Средний дневной заработок (₸/день)",
         label_avg_hourly_wage: "Средний часовой заработок (₸/ч)",
-        sub_avg_daily_wage: "Если оставить пустым — автооценка от оклада (оклад / 20.50 раб. дней в 2027 г.)",
-        sub_avg_hourly_wage: "Если оставить пустым — автооценка (оклад / 164 ч по балансу 2027 г.)",
+        sub_avg_daily_wage: "Если оставить пустым — автооценка от оклада (оклад / 20.58 раб. дней в 2027 г.)",
+        sub_avg_hourly_wage: "Если оставить пустым — автооценка (оклад / 164.67 ч по балансу 2027 г.)",
         resort_section_title: "Курортно-санаторное / оздоровительное пособие",
         label_resort_toggle: "Добавить курортно-санаторные (если предусмотрены)",
         label_resort_mode: "Способ расчёта",
@@ -105,7 +130,7 @@ const TRANSLATIONS = {
         resort_mode_salary: "% от оклада (напр. 100%)",
         label_resort_value: "Значение",
         vac_preview_office: "Офис (5-дневка): {days} раб. дн. (из {cal} кал. дн. без праздников) × {rate} ₸/дн = {sum}",
-        vac_preview_shift: "Вахта (Правила №908): {cal} кал. дн. без праздников × 5.59 ч = {hours} ч × {rate} ₸/ч = {sum}",
+        vac_preview_shift: "Вахта (Правила №908): {cal} кал. дн. без праздников × 5.61 ч = {hours} ч × {rate} ₸/ч = {sum}",
         vac_preview_month_note: "Начисляется в месяце начала отпуска ({month}).",
         label_sick: "Больничный",
         sub_sick: "Пособие по временной нетрудоспособности (ТК РК)",
@@ -124,6 +149,20 @@ const TRANSLATIONS = {
         label_road: "Часы в пути (ч)",
         label_shift_days: "Дней на вахте",
         label_shift_rate: "Вахтовая надбавка / суточные (₸/день)",
+        card_custom_allowances: "Доплаты и премии компании",
+        allowances_hint: "Добавьте постоянные доплаты (каждый месяц) или календарные премии (например, в марте / октябре / декабре) — они автоматически войдут в годовой расчёт.",
+        label_allow_name: "Название (необязательно)",
+        placeholder_allow_name: "Напр. Доплата 1 или Премия",
+        label_allow_schedule: "Когда начисляется",
+        allow_sched_monthly: "Каждый месяц",
+        label_allow_type: "Способ расчёта",
+        allow_type_fixed: "Фикс. сумма (₸)",
+        allow_type_mrp: "В МРП (2027: 4 693 ₸)",
+        allow_type_pct_base: "% от основной оплаты",
+        label_allow_value: "Значение (₸, МРП или %)",
+        btn_add_allowance: "+ Добавить доплату",
+        allow_default_name: "Доплата",
+        allow_empty: "Дополнительных доплат компании пока нет",
         card_custom_deductions: "Дополнительные удержания",
         deductions_hint: "Добавьте любые удержания без привязки к категориям: фиксированной суммой или процентом от Gross / Net.",
         label_deduct_name: "Название (необязательно)",
@@ -163,14 +202,21 @@ const TRANSLATIONS = {
         alloc_expenses: "Расходы",
         alloc_free: "Остаётся тебе",
         yearly_upload_title: "Загрузка годового плана часов (2027)",
-        yearly_upload_desc: "Загрузите свой файл с часами на 12 месяцев (CSV, Excel .xlsx или JSON), чтобы автоматически рассчитать доход на весь 2027 год, либо заполните таблицу вручную ниже.",
-        upload_drop_title: "Нажмите или перетащите файл (CSV / Excel / JSON)",
-        upload_drop_sub: "Колонки: Месяц, Норма, Отработано, Праздничные, Ночные, Сверхурочные, В пути, Дней",
-        btn_download_tpl: "⬇ Скачать шаблон CSV",
-        btn_export_csv: "⬆ Экспорт моих часов",
+        yearly_upload_desc: "Загрузите рабочий график в PDF, Excel (.xlsx/.xls), CSV, JSON или фото — Tabys извлечёт часы по месяцам (включая выбор смены, если их несколько) и рассчитает доход за весь год с учётом всех доплат.",
+        upload_drop_title: "Нажмите или перетащите файл (PDF / Excel / CSV / Фото)",
+        upload_drop_sub: "Поддерживаются цифровые и сканированные PDF, Excel с несколькими сменами и шаблон CSV",
+        shift_picker_title: "Найдены смены в файле — выберите вашу:",
+        btn_rotate_rescan: "↻ Повернуть скан",
+        btn_paste_excel: "📋 Вставить из Excel",
+        paste_excel_placeholder: "Скопируйте строки из Excel (Месяц, Норма, Отработано, Праздн., Ночные...) и вставьте сюда",
+        btn_apply_paste: "Применить вставленные данные",
+        btn_download_tpl: "⬇ Шаблон CSV",
+        btn_export_csv: "⬆ Экспорт часов",
         btn_fill_norms: "↺ По норме 2027",
         upload_ok: "✓ Загружено месяцев: {count}. Годовой расчёт обновлён!",
-        upload_err: "Не удалось прочитать файл. Используйте шаблон CSV, Excel или JSON.",
+        upload_err: "Не удалось прочитать файл. Используйте PDF, Excel, CSV, JSON или вставку из Excel.",
+        upload_no_data: "В файле не найдены месячные часы. Попробуйте «↻ Повернуть скан» для сканов или «📋 Вставить из Excel».",
+        upload_ocr_progress: "Распознаём скан (стр. {page})… {pct}%",
         col_month: "Месяц",
         col_norm: "Норма",
         col_worked: "Часы",
@@ -197,7 +243,7 @@ const TRANSLATIONS = {
         row_vacation_pay: "Отпускные",
         row_resort: "Курортно-санаторное пособие",
         row_sick: "Пособие по больничному",
-        row_other_gross: "Прочие начисления",
+        row_other_gross: "Разовое начисление",
         row_total_gross: "Итого начислено (Gross)",
         row_total_net: "К выдаче на руки (Net)",
         tax_opv: "ОПВ",
@@ -280,9 +326,9 @@ const TRANSLATIONS = {
         announce_title: "Добро пожаловать в обновлённый Tabys 2027!",
         announce_lead: "Новый минималистичный дизайн, актуальные ставки РК на 2027 год и новые инструменты для планирования дохода и целей.",
         announce_item1_title: "Актуальные показатели 2027 года",
-        announce_item1_desc: "МРП 4 693 ₸, МЗП 110 000 ₸, вычет 30 МРП (140 790 ₸) и официальный календарь 2027 года (1 968 ч).",
-        announce_item2_title: "Загрузка годового плана и точные отпускные",
-        announce_item2_desc: "Загружайте часы на весь год (CSV/Excel), рассчитывайте отпускные отдельно для Офиса и Вахты (Правила №908) и добавляйте курортно-санаторные.",
+        announce_item1_desc: "МРП 4 693 ₸, МЗП 110 000 ₸, вычет 30 МРП (140 790 ₸) и официальный календарь 2027 года (247 дн. = 1 976 ч).",
+        announce_item2_title: "Импорт графика (PDF/Excel) и расчётного листка",
+        announce_item2_desc: "Загрузите график работы на год и свой расчётный лист — Tabys сам добавит доплаты компании, выберет смену и рассчитает доход за 12 месяцев.",
         announce_item3_title: "Цели (Копилка), стоимость часа и экспорт PNG",
         announce_item3_desc: "Отслеживайте сроки накопления, смотрите куда уходит доход и скачивайте готовый расчётный листок в PNG.",
         announce_item4_title: "Полная универсальность и перенос данных",
@@ -298,6 +344,30 @@ const TRANSLATIONS = {
         tab_yearly: "Жылдық жоспар",
         tab_details: "Толығырақ",
         tab_expenses: "Бюджет және мақсат",
+        payslip_card_title: "Есептік парақша бойынша автобаптау",
+        payslip_card_sub: "Есептік парақшаны (PDF, Excel немесе фото) жүктеңіз — Tabys оклад, сыйлықақы және компанияның барлық үстемелері мен ұстап қалуларын өзі табады.",
+        btn_upload_payslip: "📄 Парақшаны жүктеу",
+        privacy_local_note: "🔒 Файл тек браузерде жергілікті өңделеді және ешқайда жіберілмейді",
+        payslip_modal_badge: "ЕСЕПТІК ПАРАҚШАНЫ АВТОТАЛДАУ",
+        payslip_modal_title: "Компания параметрлері табылды",
+        payslip_modal_lead: "Табылған деректерді тексеріп, қажетті үстемелер мен ұстап қалуларды белгілеңіз — олар барлық есептерге және жылдық болжамға қолданылады.",
+        btn_apply_payslip: "Есептегішке қолдану",
+        payslip_parsing: "Файл талдануда…",
+        payslip_err: "Есептік парақшаны оқу мүмкін болмады. PDF, Excel немесе анық фото қолданып көріңіз.",
+        payslip_applied: "✓ Есептік парақша деректері сәтті қолданылды!",
+        payslip_none_found: "Бұл файлдан есептеу жолдары табылмады.",
+        payslip_stat_salary: "Жалақы (Gross)",
+        payslip_stat_mode: "Жұмыс форматы",
+        payslip_stat_bonus: "Сыйлықақы",
+        payslip_stat_shift_rate: "Тәуліктік / вахта",
+        payslip_stat_hours: "Жұмыс сағаттары",
+        payslip_apply_hours: "{month} айының сағаттарын толтыру",
+        payslip_found_joint: "Қоса атқару / қосымша үстеме",
+        payslip_found_resort: "Сауықтыру / демалысқа материалдық көмек",
+        payslip_found_allowances: "Табылған компания үстемелері мен сыйлықақылары",
+        payslip_found_deductions: "Табылған ұстап қалулар (салықтан басқа)",
+        payslip_every_month: "Ай сайын",
+        payslip_only_month: "Тек {month}",
         card_work_mode: "Жұмыс форматы",
         mode_office: "Офис",
         mode_shift: "Вахта",
@@ -307,7 +377,7 @@ const TRANSLATIONS = {
         label_salary: "Жалақы (Gross, ₸)",
         label_month: "2027 жылдың айы",
         label_bonus_percent: "Сыйлықақы (%)",
-        label_other_gross: "Басқа есептеулер (Gross, ₸)",
+        label_other_gross: "Бір реттік есептеу (Gross, ₸)",
         label_rates_settings: "Салықтар мен коэффициенттер баптауы (2027)",
         sub_rates_settings: "Әдепкі бойынша ҚР 2027 мөлшерлемелері — кез келген шартқа өзгертуге болады",
         label_opv_rate: "БЖЗҚ (%)",
@@ -322,19 +392,20 @@ const TRANSLATIONS = {
         label_overtime_mult: "Үстеме (×)",
         btn_reset_rates: "Әдепкі мәнге қайтару (ҚР 2027)",
         label_joint: "Қосымша үстеме (%)",
-        sub_joint: "Толық айға немесе белгілі кезеңге пайыздық үстеме",
+        sub_joint: "Окладқа пайыздық үстеме (сағат, кезең немесе толық ай бойынша)",
         label_joint_percent: "Үстеме пайызы (%)",
+        label_joint_hours: "Үстеме сағаттары (сағ, міндетті емес)",
         label_joint_period: "Кезең басы",
         label_joint_period_end: "Кезең соңы",
-        joint_period_hint: "* Міндетті емес. Күндер көрсетілмесе — толық айға есептеледі",
+        joint_period_hint: "* Нақты сағатты немесе күндерді көрсетіңіз. Бос қалса — айдың барлық сағатына есептеледі",
         label_vacation: "Демалыс ақысы және сауықтыру",
         sub_vacation: "Жұмыс форматын ескереді (Офис — жұмыс күні, Вахта — №908 Қағидалар)",
         label_vac_start: "Демалыс басы",
         label_vac_end: "Демалыс соңы",
         label_avg_daily_wage: "Орташа күндік жалақы (₸/күн)",
         label_avg_hourly_wage: "Орташа сағаттық жалақы (₸/сағ)",
-        sub_avg_daily_wage: "Бос қалса — окладтан бағаланады (оклад / 2027 ж. 20.50 жұмыс күні)",
-        sub_avg_hourly_wage: "Бос қалса — автобағалау (оклад / 2027 ж. 164 сағ)",
+        sub_avg_daily_wage: "Бос қалса — окладтан бағаланады (оклад / 2027 ж. 20.58 жұмыс күні)",
+        sub_avg_hourly_wage: "Бос қалса — автобағалау (оклад / 2027 ж. 164.67 сағ)",
         resort_section_title: "Курорттық-санаториялық / сауықтыру жәрдемақысы",
         label_resort_toggle: "Курорттық-санаториялық төлемді қосу (болса)",
         label_resort_mode: "Есептеу тәсілі",
@@ -343,7 +414,7 @@ const TRANSLATIONS = {
         resort_mode_salary: "Окладтан % (мыс. 100%)",
         label_resort_value: "Мәні",
         vac_preview_office: "Офис (5-күндік): {days} жұм. күн ({cal} мерекесіз кал. күннен) × {rate} ₸/күн = {sum}",
-        vac_preview_shift: "Вахта (№908 Қағида): {cal} мерекесіз кал. күн × 5.59 сағ = {hours} сағ × {rate} ₸/сағ = {sum}",
+        vac_preview_shift: "Вахта (№908 Қағида): {cal} мерекесіз кал. күн × 5.61 сағ = {hours} сағ × {rate} ₸/сағ = {sum}",
         vac_preview_month_note: "Демалыс басталған айда есептеледі ({month}).",
         label_sick: "Ауру демалысы",
         sub_sick: "Уақытша еңбекке жарамсыздық жәрдемақысы (ҚР ЕК)",
@@ -362,6 +433,20 @@ const TRANSLATIONS = {
         label_road: "Жолдағы сағаттар (сағ)",
         label_shift_days: "Вахтадағы күндер",
         label_shift_rate: "Вахталық үстеме / тәуліктік (₸/күн)",
+        card_custom_allowances: "Компания үстемелері мен сыйлықақылары",
+        allowances_hint: "Тұрақты (ай сайын) немесе күнтізбелік сыйлықақыларды (мысалы, наурыз / қазан / желтоқсан) қосыңыз — олар жылдық есепке автоматты түрде кіреді.",
+        label_allow_name: "Атауы (міндетті емес)",
+        placeholder_allow_name: "Мыс. Үстеме 1 немесе Сыйлықақы",
+        label_allow_schedule: "Қашан есептеледі",
+        allow_sched_monthly: "Ай сайын",
+        label_allow_type: "Есептеу тәсілі",
+        allow_type_fixed: "Тұрақты сома (₸)",
+        allow_type_mrp: "АЕК-пен (2027: 4 693 ₸)",
+        allow_type_pct_base: "Негізгі төлемнен %",
+        label_allow_value: "Мәні (₸, АЕК немесе %)",
+        btn_add_allowance: "+ Үстеме қосу",
+        allow_default_name: "Үстеме",
+        allow_empty: "Компанияның қосымша үстемелері әзірге жоқ",
         card_custom_deductions: "Қосымша ұстап қалулар",
         deductions_hint: "Санаттарға байланбай кез келген ұстап қалуларды қосыңыз: тұрақты сома немесе Gross / Net пайызымен.",
         label_deduct_name: "Атауы (міндетті емес)",
@@ -401,14 +486,21 @@ const TRANSLATIONS = {
         alloc_expenses: "Шығындар",
         alloc_free: "Өзіңізде қалады",
         yearly_upload_title: "Жылдық сағат жоспарын жүктеу (2027)",
-        yearly_upload_desc: "Бүкіл 2027 жылдың табысын автоматты есептеу үшін 12 айлық сағаттар файлын (CSV, Excel .xlsx немесе JSON) жүктеңіз немесе төмендегі кестені қолмен толтырыңыз.",
-        upload_drop_title: "Файлды таңдаңыз немесе сүйреп әкеліңіз (CSV / Excel / JSON)",
-        upload_drop_sub: "Бағандар: Ай, Норма, Сағат, Мереке, Түнгі, Үстеме, Жолда, Күн",
-        btn_download_tpl: "⬇ CSV үлгісін жүктеу",
-        btn_export_csv: "⬆ Сағаттарымды экспорттау",
+        yearly_upload_desc: "Жұмыс кестесін PDF, Excel (.xlsx/.xls), CSV, JSON немесе фото түрінде жүктеңіз — Tabys айлар бойынша сағаттарды (бірнеше ауысым болса таңдаумен) шығарып, бүкіл жылдың табысын есептейді.",
+        upload_drop_title: "Файлды таңдаңыз немесе сүйреп әкеліңіз (PDF / Excel / CSV / Фото)",
+        upload_drop_sub: "Цифрлық және сканерленген PDF, бірнеше ауысымды Excel және CSV үлгісі қолдау табады",
+        shift_picker_title: "Файлдан ауысымдар табылды — өзіңіздікін таңдаңыз:",
+        btn_rotate_rescan: "↻ Сканерді бұру",
+        btn_paste_excel: "📋 Excel-ден қою",
+        paste_excel_placeholder: "Excel жолдарын көшіріп (Ай, Норма, Сағат, Мереке, Түнгі...) осында қойыңыз",
+        btn_apply_paste: "Қойылған деректерді қолдану",
+        btn_download_tpl: "⬇ CSV үлгісі",
+        btn_export_csv: "⬆ Сағаттарды экспорттау",
         btn_fill_norms: "↺ 2027 нормасы бойынша",
         upload_ok: "✓ Жүктелген айлар: {count}. Жылдық есеп жаңартылды!",
-        upload_err: "Файлды оқу мүмкін болмады. CSV, Excel немесе JSON үлгісін пайдаланыңыз.",
+        upload_err: "Файлды оқу мүмкін болмады. PDF, Excel, CSV, JSON немесе Excel-ден қоюды пайдаланыңыз.",
+        upload_no_data: "Файлдан айлық сағаттар табылмады. Скан үшін «↻ Сканерді бұру» немесе «📋 Excel-ден қою» түймесін байқап көріңіз.",
+        upload_ocr_progress: "Скан оқылуда (бет {page})… {pct}%",
         col_month: "Ай",
         col_norm: "Норма",
         col_worked: "Сағат",
@@ -435,7 +527,7 @@ const TRANSLATIONS = {
         row_vacation_pay: "Демалыс ақысы",
         row_resort: "Курорттық-санаториялық жәрдемақы",
         row_sick: "Ауру демалысы жәрдемақысы",
-        row_other_gross: "Басқа есептеулер",
+        row_other_gross: "Бір реттік есептеу",
         row_total_gross: "Барлығы есептелді (Gross)",
         row_total_net: "Қолға беріледі (Net)",
         tax_opv: "БЖЗҚ / ОПВ",
@@ -518,9 +610,9 @@ const TRANSLATIONS = {
         announce_title: "Жаңартылған Tabys 2027-ге қош келдіңіз!",
         announce_lead: "Жаңа минималистік дизайн, 2027 жылға арналған өзекті ҚР мөлшерлемелері және табыс пен мақсаттарды жоспарлау құралдары.",
         announce_item1_title: "2027 жылдың өзекті көрсеткіштері",
-        announce_item1_desc: "АЕК 4 693 ₸, ЕТЖ 110 000 ₸, 30 АЕК шегерімі (140 790 ₸) және 2027 ж. ресми күнтізбесі (1 968 сағ).",
-        announce_item2_title: "Жылдық жоспарды жүктеу және дәл демалыс ақысы",
-        announce_item2_desc: "Бүкіл жылдың сағаттарын (CSV/Excel) жүктеңіз, Офис пен Вахта (№908 Қағида) демалыс ақысын және курорттық төлемді есептеңіз.",
+        announce_item1_desc: "АЕК 4 693 ₸, ЕТЖ 110 000 ₸, 30 АЕК шегерімі (140 790 ₸) және 2027 ж. ресми күнтізбесі (247 күн = 1 976 сағ).",
+        announce_item2_title: "Жұмыс кестесін (PDF/Excel) және есептік парақшаны импорттау",
+        announce_item2_desc: "Жылдық жұмыс кестесі мен есептік парақшаны жүктеңіз — Tabys компания үстемелерін өзі қосып, ауысымды таңдап 12 айдың табысын есептейді.",
         announce_item3_title: "Мақсаттар (Жинақ), сағат құны және PNG экспорт",
         announce_item3_desc: "Жинау мерзімін бақылаңыз, табыстың қайда кететінін көріңіз және есептік парақшаны PNG түрінде жүктеңіз.",
         announce_item4_title: "Толық әмбебаптық және деректерді сақтау",
@@ -555,8 +647,10 @@ let currentState = {
     bonusPercent: parseFloat(localStorage.getItem('tabys_bonusPercent') || localStorage.getItem('bonusPercent')) || 0,
     joint: (localStorage.getItem('tabys_joint') || localStorage.getItem('joint')) === 'true',
     jointPercent: parseFloat(localStorage.getItem('tabys_jointPercent') || localStorage.getItem('jointPercent')) || 30,
+    jointHours: parseFloat(localStorage.getItem('tabys_jointHours')) || 0,
     shiftRate: parseFloat(localStorage.getItem('tabys_shiftRate') || localStorage.getItem('shiftRate')) || 0,
     rates: initialRates,
+    customAllowances: safeJsonParse(localStorage.getItem('tabys_custom_allowances'), []),
     customDeductions: safeJsonParse(localStorage.getItem('tabys_custom_deductions'), []),
     goals: safeJsonParse(localStorage.getItem('tabys_goals'), []),
     monthlyInputs: safeJsonParse(localStorage.getItem('tabys_monthly_inputs_2027'), { office: {}, shift: {} }),
@@ -580,8 +674,10 @@ function savePersistentState() {
     localStorage.setItem('tabys_bonusPercent', currentState.bonusPercent);
     localStorage.setItem('tabys_joint', currentState.joint);
     localStorage.setItem('tabys_jointPercent', currentState.jointPercent);
+    localStorage.setItem('tabys_jointHours', currentState.jointHours || 0);
     localStorage.setItem('tabys_shiftRate', currentState.shiftRate);
     localStorage.setItem('tabys_rates', JSON.stringify(currentState.rates));
+    localStorage.setItem('tabys_custom_allowances', JSON.stringify(currentState.customAllowances));
     localStorage.setItem('tabys_custom_deductions', JSON.stringify(currentState.customDeductions));
     localStorage.setItem('tabys_goals', JSON.stringify(currentState.goals));
     localStorage.setItem('tabys_monthly_inputs_2027', JSON.stringify(currentState.monthlyInputs));
@@ -598,7 +694,9 @@ function changeLanguage(lang) {
     updateLangButtons();
     updateUIStrings();
     renderMonthDropdown();
+    renderAllowanceScheduleDropdown();
     updateWorkModeUI();
+    renderCustomAllowances(currentState.lastResult ? currentState.lastResult.allowanceAmountMap : {});
     renderCustomDeductions(currentState.lastResult ? currentState.lastResult.deductionAmountMap : {});
     renderExpenses();
     renderGoals(currentState.lastFreeBalance);
@@ -642,6 +740,7 @@ document.addEventListener('DOMContentLoaded', () => {
     updateLangButtons();
     updateUIStrings();
     renderMonthDropdown();
+    renderAllowanceScheduleDropdown();
     updateWorkModeUI();
     loadRatesToUI();
     loadMonthFieldsToUI();
@@ -666,6 +765,9 @@ function initApp() {
 
     const jointPctEl = document.getElementById('joint-percent');
     if (jointPctEl) jointPctEl.value = currentState.jointPercent;
+
+    const jointHoursEl = document.getElementById('joint-hours');
+    if (jointHoursEl) jointHoursEl.value = currentState.jointHours || '';
 
     const shiftRateEl = document.getElementById('input-shift-rate');
     if (shiftRateEl) shiftRateEl.value = currentState.shiftRate || '';
@@ -971,6 +1073,438 @@ function onHoursInput() {
 }
 
 // =====================================================
+// UNIVERSAL CUSTOM ALLOWANCES & COMPANY BONUSES
+// =====================================================
+function renderAllowanceScheduleDropdown() {
+    const sel = document.getElementById('allow-schedule');
+    if (!sel) return;
+    const prev = sel.value || 'monthly';
+    const months = TRANSLATIONS[currentState.lang].months;
+    sel.innerHTML =
+        `<option value="monthly">${t('allow_sched_monthly')}</option>` +
+        months.map((m, i) => `<option value="${i}">${m}</option>`).join('');
+    sel.value = prev;
+}
+
+function addCustomAllowance() {
+    const nameEl = document.getElementById('allow-name');
+    const schedEl = document.getElementById('allow-schedule');
+    const typeEl = document.getElementById('allow-type');
+    const valEl = document.getElementById('allow-value');
+
+    const rawName = nameEl ? nameEl.value.trim() : '';
+    const schedule = schedEl ? schedEl.value : 'monthly';
+    const type = typeEl ? typeEl.value : 'fixed';
+    const value = parseFloat(valEl?.value);
+
+    if (isNaN(value) || value <= 0) return;
+
+    currentState.customAllowances.push({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        name: rawName,
+        schedule,
+        type,
+        value,
+        enabled: true
+    });
+
+    if (nameEl) nameEl.value = '';
+    if (valEl) valEl.value = '';
+
+    savePersistentState();
+    _calculate();
+    renderYearlyTable();
+}
+
+function toggleCustomAllowance(id) {
+    const item = currentState.customAllowances.find(a => a.id === id);
+    if (!item) return;
+    item.enabled = !item.enabled;
+    savePersistentState();
+    _calculate();
+    renderYearlyTable();
+}
+
+function deleteCustomAllowance(id) {
+    currentState.customAllowances = currentState.customAllowances.filter(a => a.id !== id);
+    savePersistentState();
+    _calculate();
+    renderYearlyTable();
+}
+
+function getAllowanceDisplayName(a, index) {
+    if (a.name && a.name.trim()) return a.name.trim();
+    return `${t('allow_default_name')} №${index + 1}`;
+}
+
+function getAllowanceScheduleLabel(schedule) {
+    if (schedule === 'monthly' || schedule === undefined || schedule === null) {
+        return t('allow_sched_monthly');
+    }
+    const idx = parseInt(schedule, 10);
+    const months = TRANSLATIONS[currentState.lang].months;
+    return months[idx] || t('allow_sched_monthly');
+}
+
+function renderCustomAllowances(computedMap = {}) {
+    const container = document.getElementById('custom-allowances-list');
+    if (!container) return;
+
+    if (currentState.customAllowances.length === 0) {
+        container.innerHTML = `<div class="deduction-empty">${t('allow_empty')}</div>`;
+        return;
+    }
+
+    container.innerHTML = currentState.customAllowances.map((a, idx) => {
+        const displayName = escapeHtml(getAllowanceDisplayName(a, idx));
+        const badgeText = a.type === 'mrp'
+            ? `${a.value} МРП`
+            : a.type === 'percent_base'
+                ? `${a.value}%`
+                : formatCurrency(a.value);
+        const schedLabel = escapeHtml(getAllowanceScheduleLabel(a.schedule));
+        const computedVal = computedMap[a.id] || 0;
+        const activeThisMonth = a.schedule === 'monthly' || Number(a.schedule) === currentState.selectedMonth;
+
+        return `
+            <div class="deduction-item ${a.enabled ? '' : 'disabled'}">
+                <label class="deduction-check">
+                    <input type="checkbox" ${a.enabled ? 'checked' : ''} onchange="toggleCustomAllowance(${a.id})">
+                    <div class="deduction-info">
+                        <span class="deduction-name">${displayName}<span class="schedule-pill">${schedLabel}</span></span>
+                        <span class="deduction-meta">${badgeText}</span>
+                    </div>
+                </label>
+                <div class="deduction-actions">
+                    <span class="allowance-amount">${activeThisMonth && a.enabled ? `+${formatCurrency(computedVal)}` : '—'}</span>
+                    <button type="button" class="btn-delete" onclick="deleteCustomAllowance(${a.id})" aria-label="Delete">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18m-2 0v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6m3 0V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
+                    </button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+// =====================================================
+// PAYSLIP AUTO-IMPORT (PDF / EXCEL / CSV / PHOTO)
+// =====================================================
+let lastParsedPayslip = null;
+
+function setPayslipStatus(msg, isError = false) {
+    const el = document.getElementById('payslip-upload-status');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = `upload-status inline-status ${isError ? 'err' : 'ok'}`;
+}
+
+function togglePayslipModal(show) {
+    const overlay = document.getElementById('payslip-modal-overlay');
+    if (overlay) overlay.classList.toggle('open', !!show);
+}
+
+async function handlePayslipFileUpload(event) {
+    const file = event.target?.files?.[0];
+    if (event.target) event.target.value = '';
+    if (!file || !window.TabysImporters) return;
+
+    setPayslipStatus(t('payslip_parsing'), false);
+
+    try {
+        const parsed = await window.TabysImporters.parsePayslipDocument(file, (pct) => {
+            setPayslipStatus(`${t('payslip_parsing')} ${pct}%`, false);
+        });
+
+        const hasMeaningfulData =
+            parsed.salary > 0 ||
+            parsed.bonusPercent > 0 ||
+            parsed.shiftRate > 0 ||
+            parsed.allowances.length > 0 ||
+            parsed.deductions.length > 0 ||
+            parsed.hours.total > 0 ||
+            parsed.resort;
+
+        if (!hasMeaningfulData) {
+            setPayslipStatus(t('payslip_none_found'), true);
+            return;
+        }
+
+        lastParsedPayslip = parsed;
+        setPayslipStatus('', false);
+        renderPayslipReviewModal(parsed);
+        togglePayslipModal(true);
+    } catch (err) {
+        console.error('Payslip import error:', err);
+        setPayslipStatus(t('payslip_err'), true);
+    }
+}
+
+function renderPayslipReviewModal(p) {
+    const body = document.getElementById('payslip-modal-body');
+    if (!body) return;
+
+    const months = TRANSLATIONS[currentState.lang].months;
+    const modeLabel = p.workMode === 'shift' ? t('mode_shift') : t('mode_office');
+    const monthLabel = p.monthIdx >= 0 ? months[p.monthIdx] : months[currentState.selectedMonth];
+
+    let html = `<div class="parsed-summary-grid">`;
+    if (p.salary > 0) {
+        html += `<div class="parsed-stat"><div class="parsed-stat-label">${t('payslip_stat_salary')}</div><div class="parsed-stat-val">${formatCurrency(p.salary)}</div></div>`;
+    }
+    html += `<div class="parsed-stat"><div class="parsed-stat-label">${t('payslip_stat_mode')}</div><div class="parsed-stat-val">${modeLabel}</div></div>`;
+    if (p.bonusPercent > 0) {
+        html += `<div class="parsed-stat"><div class="parsed-stat-label">${t('payslip_stat_bonus')}</div><div class="parsed-stat-val">${p.bonusPercent}%</div></div>`;
+    }
+    if (p.shiftRate > 0) {
+        html += `<div class="parsed-stat"><div class="parsed-stat-label">${t('payslip_stat_shift_rate')}</div><div class="parsed-stat-val">${formatCurrency(p.shiftRate)}</div></div>`;
+    }
+    if (p.hours && p.hours.total > 0) {
+        html += `<div class="parsed-stat"><div class="parsed-stat-label">${t('payslip_stat_hours')} (${monthLabel})</div><div class="parsed-stat-val">${p.hours.total} ${t('formula_hours_unit')}</div></div>`;
+    }
+    html += `</div>`;
+
+    if (p.hours && p.hours.total > 0) {
+        html += `
+            <div class="parsed-items-list">
+                <div class="parsed-item-row">
+                    <label class="parsed-item-left">
+                        <input type="checkbox" id="ps-apply-hours" checked>
+                        <span class="parsed-item-name">${t('payslip_apply_hours').replace('{month}', monthLabel)} (${p.hours.total} ${t('formula_hours_unit')}${p.hours.holiday ? `, ${t('col_holiday')} ${p.hours.holiday}` : ''}${p.hours.night ? `, ${t('col_night')} ${p.hours.night}` : ''}${p.hours.road ? `, ${t('col_road')} ${p.hours.road}` : ''})</span>
+                    </label>
+                </div>
+            </div>
+        `;
+    }
+
+    if (p.joint) {
+        html += `
+            <div class="parsed-section-title">${t('payslip_found_joint')}</div>
+            <div class="parsed-items-list">
+                <div class="parsed-item-row">
+                    <label class="parsed-item-left">
+                        <input type="checkbox" id="ps-apply-joint" checked>
+                        <span class="parsed-item-name">${escapeHtml(p.joint.name)} (${p.joint.percent}%${p.joint.hours ? `, ${p.joint.hours} ${t('formula_hours_unit')}` : ''})</span>
+                    </label>
+                    <div class="parsed-item-right">
+                        <span class="allowance-amount">+${formatCurrency(p.joint.amount)}</span>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    if (p.resort) {
+        html += `
+            <div class="parsed-section-title">${t('payslip_found_resort')}</div>
+            <div class="parsed-items-list">
+                <div class="parsed-item-row">
+                    <label class="parsed-item-left">
+                        <input type="checkbox" id="ps-apply-resort" checked>
+                        <span class="parsed-item-name">${escapeHtml(p.resort.name)}</span>
+                    </label>
+                    <div class="parsed-item-right">
+                        <span class="allowance-amount">+${formatCurrency(p.resort.amount)}</span>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    if (p.allowances && p.allowances.length > 0) {
+        html += `<div class="parsed-section-title">${t('payslip_found_allowances')}</div><div class="parsed-items-list">`;
+        p.allowances.forEach((a, idx) => {
+            const isMonthly = a.schedule === 'monthly';
+            const onlyMonthIdx = p.monthIdx >= 0 ? p.monthIdx : currentState.selectedMonth;
+            html += `
+                <div class="parsed-item-row">
+                    <label class="parsed-item-left">
+                        <input type="checkbox" id="ps-allow-cb-${idx}" ${a.selected ? 'checked' : ''}>
+                        <span class="parsed-item-name">${escapeHtml(a.name)}</span>
+                    </label>
+                    <div class="parsed-item-right">
+                        <select id="ps-allow-sched-${idx}" class="parsed-item-select">
+                            <option value="monthly" ${isMonthly ? 'selected' : ''}>${t('payslip_every_month')}</option>
+                            <option value="${onlyMonthIdx}" ${!isMonthly ? 'selected' : ''}>${t('payslip_only_month').replace('{month}', months[onlyMonthIdx])}</option>
+                        </select>
+                        <span class="allowance-amount">+${formatCurrency(a.amount)}</span>
+                    </div>
+                </div>
+            `;
+        });
+        html += `</div>`;
+    }
+
+    if (p.deductions && p.deductions.length > 0) {
+        html += `<div class="parsed-section-title">${t('payslip_found_deductions')}</div><div class="parsed-items-list">`;
+        p.deductions.forEach((d, idx) => {
+            const valLabel = d.type === 'percent_gross' ? `${d.value}%` : formatCurrency(d.value);
+            html += `
+                <div class="parsed-item-row">
+                    <label class="parsed-item-left">
+                        <input type="checkbox" id="ps-deduct-cb-${idx}" ${d.selected ? 'checked' : ''}>
+                        <span class="parsed-item-name">${escapeHtml(d.name)}</span>
+                    </label>
+                    <div class="parsed-item-right">
+                        <span class="deduction-amount">−${valLabel}</span>
+                    </div>
+                </div>
+            `;
+        });
+        html += `</div>`;
+    }
+
+    body.innerHTML = html;
+}
+
+function applyParsedPayslip() {
+    const p = lastParsedPayslip;
+    if (!p) {
+        togglePayslipModal(false);
+        return;
+    }
+
+    // 1. Work mode
+    if (p.workMode === 'shift' || p.workMode === 'office') {
+        currentState.workMode = p.workMode;
+        updateWorkModeUI();
+    }
+
+    // 2. Base salary
+    if (p.salary > 0) {
+        currentState.salary = p.salary;
+        const salEl = document.getElementById('base-salary');
+        if (salEl) salEl.value = p.salary;
+    }
+
+    // 3. Monthly bonus %
+    if (p.bonusPercent > 0) {
+        currentState.bonusPercent = p.bonusPercent;
+        const bEl = document.getElementById('bonus-percent');
+        if (bEl) bEl.value = p.bonusPercent;
+    }
+
+    // 4. Daily shift allowance rate
+    if (p.shiftRate > 0) {
+        currentState.shiftRate = p.shiftRate;
+        const srEl = document.getElementById('input-shift-rate');
+        if (srEl) srEl.value = p.shiftRate;
+    }
+
+    // 5. Tax deduction checkbox if detected
+    if (p.taxDeductionDetected) {
+        currentState.rates.applyDeduction = true;
+        const tdEl = document.getElementById('tax-deduction-toggle');
+        if (tdEl) tdEl.checked = true;
+    }
+
+    // 6. Acting / extra duty (%)
+    if (p.joint && document.getElementById('ps-apply-joint')?.checked) {
+        currentState.joint = true;
+        currentState.jointPercent = p.joint.percent || 30;
+        currentState.jointHours = p.joint.hours || 0;
+        const jCb = document.getElementById('joint-role');
+        const jBox = document.getElementById('joint-details');
+        const jPct = document.getElementById('joint-percent');
+        const jHrs = document.getElementById('joint-hours');
+        if (jCb) jCb.checked = true;
+        if (jBox) jBox.style.display = 'block';
+        if (jPct) jPct.value = currentState.jointPercent;
+        if (jHrs) jHrs.value = currentState.jointHours || '';
+    }
+
+    // 7. Resort / health allowance
+    if (p.resort && document.getElementById('ps-apply-resort')?.checked) {
+        const rCb = document.getElementById('resort-toggle');
+        const rFields = document.getElementById('resort-fields');
+        const rMode = document.getElementById('resort-mode');
+        const rVal = document.getElementById('resort-value');
+        if (rCb) rCb.checked = true;
+        if (rFields) rFields.style.display = 'block';
+        if (rMode) rMode.value = 'fixed';
+        if (rVal) rVal.value = Math.round(p.resort.amount);
+    }
+
+    // 8. Selected custom allowances (deduplicated by lowercase name)
+    if (Array.isArray(p.allowances)) {
+        p.allowances.forEach((a, idx) => {
+            const cb = document.getElementById(`ps-allow-cb-${idx}`);
+            if (!cb || !cb.checked) return;
+            const schedEl = document.getElementById(`ps-allow-sched-${idx}`);
+            const schedule = schedEl ? schedEl.value : a.schedule;
+            const normName = a.name.trim().toLowerCase();
+            const existing = currentState.customAllowances.find(x => (x.name || '').trim().toLowerCase() === normName);
+            if (existing) {
+                existing.value = Math.round(a.amount);
+                existing.schedule = schedule;
+                existing.enabled = true;
+            } else {
+                currentState.customAllowances.push({
+                    id: Date.now() + idx + Math.floor(Math.random() * 1000),
+                    name: a.name.trim(),
+                    schedule,
+                    type: 'fixed',
+                    value: Math.round(a.amount),
+                    enabled: true
+                });
+            }
+        });
+    }
+
+    // 9. Selected custom deductions (deduplicated by lowercase name)
+    if (Array.isArray(p.deductions)) {
+        p.deductions.forEach((d, idx) => {
+            const cb = document.getElementById(`ps-deduct-cb-${idx}`);
+            if (!cb || !cb.checked) return;
+            const normName = d.name.trim().toLowerCase();
+            const existing = currentState.customDeductions.find(x => (x.name || '').trim().toLowerCase() === normName);
+            if (existing) {
+                existing.type = d.type;
+                existing.value = d.value;
+                existing.enabled = true;
+            } else {
+                currentState.customDeductions.push({
+                    id: Date.now() + 500 + idx + Math.floor(Math.random() * 1000),
+                    name: d.name.trim(),
+                    type: d.type,
+                    value: d.value,
+                    enabled: true
+                });
+            }
+        });
+    }
+
+    // 10. Optional hours fill for detected month
+    if (p.hours && p.hours.total > 0 && document.getElementById('ps-apply-hours')?.checked) {
+        const targetMonth = p.monthIdx >= 0 ? p.monthIdx : currentState.selectedMonth;
+        currentState.selectedMonth = targetMonth;
+        const mSel = document.getElementById('month');
+        if (mSel) mSel.value = targetMonth;
+
+        if (!currentState.monthlyInputs[currentState.workMode]) {
+            currentState.monthlyInputs[currentState.workMode] = {};
+        }
+        const base = getDefaultMonthHours(currentState.workMode, targetMonth);
+        currentState.monthlyInputs[currentState.workMode][targetMonth] = {
+            ...base,
+            total: p.hours.total,
+            holiday: p.hours.holiday || 0,
+            night: p.hours.night || 0,
+            overtime: p.hours.overtime || 0,
+            training: p.hours.training || 0,
+            road: p.hours.road || 0,
+            shiftDays: p.hours.shiftDays || 0
+        };
+    }
+
+    savePersistentState();
+    loadMonthFieldsToUI();
+    _calculate();
+    renderYearlyTable();
+    togglePayslipModal(false);
+    setPayslipStatus(t('payslip_applied'), false);
+}
+
+// =====================================================
 // UNIVERSAL CUSTOM DEDUCTIONS (ANONYMIZED)
 // =====================================================
 function addCustomDeduction() {
@@ -1143,29 +1677,35 @@ function computeMonthPayroll(monthIdx, hoursData, options) {
     const shiftRate = isShift ? Math.max(0, options.shiftRate || 0) : 0;
     const shiftAllowance = shiftDays * shiftRate;
 
-    // Дополнительная надбавка (%)
+    // Дополнительная надбавка (%) — по часам, периоду дат или за весь месяц
     let jointPay = 0;
     let jointFormula = '';
     if (options.joint && options.jointPercent > 0) {
-        let ratio = 1;
-        const monthStart = new Date(CALC_YEAR, monthIdx, 1);
-        const monthEnd = new Date(CALC_YEAR, monthIdx + 1, 0);
-        const daysInMonth = monthEnd.getDate();
-
-        if (options.jointStart && options.jointEnd && options.jointEnd >= options.jointStart) {
-            const overlapStart = options.jointStart > monthStart ? options.jointStart : monthStart;
-            const overlapEnd = options.jointEnd < monthEnd ? options.jointEnd : monthEnd;
-            if (overlapEnd >= overlapStart) {
-                const overlapDays = Math.round((overlapEnd - overlapStart) / 86400000) + 1;
-                ratio = overlapDays / daysInMonth;
-                jointFormula = `${overlapDays}/${daysInMonth} ${t('formula_days_unit')} × ${options.jointPercent}%`;
-            } else {
-                ratio = 0;
-            }
+        const jointHours = Math.max(0, options.jointHours || 0);
+        if (jointHours > 0) {
+            jointPay = jointHours * R * (options.jointPercent / 100);
+            jointFormula = `${jointHours}${t('formula_hours_unit')} × ${Math.round(R).toLocaleString('ru-RU')} × ${options.jointPercent}%`;
         } else {
-            jointFormula = `${totalHours}${t('formula_hours_unit')} × ${Math.round(R).toLocaleString('ru-RU')} × ${options.jointPercent}%`;
+            let ratio = 1;
+            const monthStart = new Date(CALC_YEAR, monthIdx, 1);
+            const monthEnd = new Date(CALC_YEAR, monthIdx + 1, 0);
+            const daysInMonth = monthEnd.getDate();
+
+            if (options.jointStart && options.jointEnd && options.jointEnd >= options.jointStart) {
+                const overlapStart = options.jointStart > monthStart ? options.jointStart : monthStart;
+                const overlapEnd = options.jointEnd < monthEnd ? options.jointEnd : monthEnd;
+                if (overlapEnd >= overlapStart) {
+                    const overlapDays = Math.round((overlapEnd - overlapStart) / 86400000) + 1;
+                    ratio = overlapDays / daysInMonth;
+                    jointFormula = `${overlapDays}/${daysInMonth} ${t('formula_days_unit')} × ${options.jointPercent}%`;
+                } else {
+                    ratio = 0;
+                }
+            } else {
+                jointFormula = `${totalHours}${t('formula_hours_unit')} × ${Math.round(R).toLocaleString('ru-RU')} × ${options.jointPercent}%`;
+            }
+            jointPay = totalHours * R * ratio * (options.jointPercent / 100);
         }
-        jointPay = totalHours * R * ratio * (options.jointPercent / 100);
     }
 
     // ОТПУСКНЫЕ (проверено отдельно для Офиса и Вахты по Правилам №908) + КУРОРТНО-САНАТОРНЫЕ
@@ -1182,7 +1722,7 @@ function computeMonthPayroll(monthIdx, hoursData, options) {
     if (options.vacation && options.vacStart && options.vacEnd && options.vacEnd >= options.vacStart) {
         const calDaysNoHol = countVacationCalendarDays2027(options.vacStart, options.vacEnd);
         const officeWorkDays = countOfficeWorkingDays2027(options.vacStart, options.vacEnd);
-        const avgHoursPerCalDay = CONFIG.AVG_WORK_HOURS_2027 / CONFIG.AVG_CAL_DAYS_2027; // 5.5915 ч/дн
+        const avgHoursPerCalDay = CONFIG.AVG_WORK_HOURS_2027 / CONFIG.AVG_CAL_DAYS_2027; // 5.6144 ч/дн
         const shiftVacHours = +(calDaysNoHol * avgHoursPerCalDay).toFixed(2);
 
         const effectiveDaily = userAvgInput > 0 ? userAvgInput : autoDailyWage;
@@ -1205,7 +1745,7 @@ function computeMonthPayroll(monthIdx, hoursData, options) {
         if (options.vacStart.getMonth() === monthIdx) {
             vacationPay = computedVacPay;
             vacationFormula = isShift
-                ? `${calDaysNoHol} ${t('formula_cal_days')} × 5.59 ${t('formula_hours_unit')} = ${shiftVacHours} ${t('formula_hours_unit')} × ${Math.round(effectiveHourly).toLocaleString('ru-RU')} ₸`
+                ? `${calDaysNoHol} ${t('formula_cal_days')} × ${avgHoursPerCalDay.toFixed(2)} ${t('formula_hours_unit')} = ${shiftVacHours} ${t('formula_hours_unit')} × ${Math.round(effectiveHourly).toLocaleString('ru-RU')} ₸`
                 : `${officeWorkDays} ${t('formula_work_days')} × ${Math.round(effectiveDaily).toLocaleString('ru-RU')} ₸`;
 
             if (options.resortEnabled && options.resortValue > 0) {
@@ -1247,12 +1787,46 @@ function computeMonthPayroll(monthIdx, hoursData, options) {
         }
     }
 
+    // ПОЛЬЗОВАТЕЛЬСКИЕ ДОПЛАТЫ И ПРЕМИИ КОМПАНИИ (постоянные и календарные)
+    const allowList = Array.isArray(options.customAllowances) ? options.customAllowances : [];
+    const allowanceBreakdown = [];
+    const allowanceAmountMap = {};
+    let totalCustomAllowances = 0;
+
+    allowList.forEach((a, idx) => {
+        const matchesMonth = a.schedule === 'monthly' || Number(a.schedule) === monthIdx;
+        let amount = 0;
+        let formula = '';
+        if (a.type === 'mrp') {
+            amount = Math.round(Math.max(0, a.value) * CONFIG.MRP_2027);
+            formula = `${a.value} МРП × ${CONFIG.MRP_2027.toLocaleString('ru-RU')} ₸`;
+        } else if (a.type === 'percent_base') {
+            amount = Math.round(basicPay * (Math.max(0, a.value) / 100));
+            formula = `${Math.round(basicPay).toLocaleString('ru-RU')} ₸ × ${a.value}%`;
+        } else {
+            amount = Math.round(Math.max(0, a.value));
+            formula = t('formula_fixed');
+        }
+
+        allowanceAmountMap[a.id] = matchesMonth ? amount : 0;
+
+        if (a.enabled && matchesMonth && amount > 0) {
+            totalCustomAllowances += amount;
+            allowanceBreakdown.push({
+                id: a.id,
+                label: getAllowanceDisplayName(a, idx),
+                amount,
+                formula
+            });
+        }
+    });
+
     const otherGross = Math.max(0, hoursData.otherGross || 0);
 
     const totalGross =
         basicPay + holidayTotal + nightPay + overtimePay + trainingPay +
         bonusPay + roadPay + shiftAllowance + jointPay +
-        vacationPay + resortAllowance + sickPay + otherGross;
+        vacationPay + resortAllowance + sickPay + totalCustomAllowances + otherGross;
 
     // НАЛОГИ РК 2027
     const opvCapIncome = CONFIG.OPV_MAX_MZP * CONFIG.MZP_2027;     // 5 500 000 ₸
@@ -1353,6 +1927,9 @@ function computeMonthPayroll(monthIdx, hoursData, options) {
         resortFormula,
         sickPay,
         sickFormula,
+        allowanceBreakdown,
+        allowanceAmountMap,
+        totalCustomAllowances,
         otherGross,
         totalGross,
         opv,
@@ -1379,9 +1956,11 @@ function readCurrentOptionsFromUI() {
         salary: parseFloat(document.getElementById('base-salary')?.value) || 0,
         bonusPercent: parseFloat(document.getElementById('bonus-percent')?.value) || 0,
         rates: currentState.rates,
+        customAllowances: currentState.customAllowances,
         customDeductions: currentState.customDeductions,
         joint: !!document.getElementById('joint-role')?.checked,
         jointPercent: parseFloat(document.getElementById('joint-percent')?.value) || 0,
+        jointHours: parseFloat(document.getElementById('joint-hours')?.value) || 0,
         jointStart: parseLocalDate(document.getElementById('joint-start')?.value),
         jointEnd: parseLocalDate(document.getElementById('joint-end')?.value),
         vacation: !!document.getElementById('vacation-toggle')?.checked,
@@ -1432,6 +2011,7 @@ function _calculate() {
     currentState.bonusPercent = options.bonusPercent;
     currentState.joint = options.joint;
     currentState.jointPercent = options.jointPercent;
+    currentState.jointHours = options.jointHours;
     currentState.shiftRate = options.shiftRate;
     savePersistentState();
 
@@ -1448,6 +2028,7 @@ function _calculate() {
     currentState.lastFreeBalance = freeBalance;
 
     renderVacationLivePreview(result.vacationMeta);
+    renderCustomAllowances(result.allowanceAmountMap);
     renderCustomDeductions(result.deductionAmountMap);
     updateDisplay(result, { totalExpenses, expenseRatio, isCritical, freeBalance });
     renderGoals(freeBalance);
@@ -1548,6 +2129,11 @@ function updateDisplay(r, budget) {
         }
         if (r.sickPay > 0) {
             rows.push(renderRow(t('row_sick'), r.sickPay, r.sickFormula));
+        }
+        if (Array.isArray(r.allowanceBreakdown)) {
+            r.allowanceBreakdown.forEach(item => {
+                rows.push(renderRow(escapeHtml(item.label), item.amount, item.formula));
+            });
         }
         if (r.otherGross > 0) {
             rows.push(renderRow(t('row_other_gross'), r.otherGross, t('formula_manual')));
@@ -1806,6 +2392,8 @@ function initYearlyDropzone() {
     });
 }
 
+let lastUploadedSchedule = null;
+
 function handleYearlyFileUpload(event) {
     const file = event.target?.files?.[0];
     if (file) processYearlyFile(file);
@@ -1819,76 +2407,17 @@ function setUploadStatus(msg, isError = false) {
     el.className = `upload-status ${isError ? 'err' : 'ok'}`;
 }
 
-function resolveMonthIndex(token, rowIdx) {
-    if (token === undefined || token === null || token === '') return rowIdx;
-    const str = String(token).trim().toLowerCase();
-    const num = parseInt(str, 10);
-    if (!isNaN(num) && num >= 1 && num <= 12) return num - 1;
-
-    const allMonthNames = [
-        ['янв', 'қаң', 'jan'],
-        ['фев', 'ақп', 'feb'],
-        ['мар', 'нау', 'mar'],
-        ['апр', 'сәу', 'apr'],
-        ['май', 'мая', 'мам', 'may'],
-        ['июн', 'мау', 'jun'],
-        ['июл', 'шіл', 'jul'],
-        ['авг', 'там', 'aug'],
-        ['сен', 'қыр', 'sep'],
-        ['окт', 'қаз', 'oct'],
-        ['ноя', 'қар', 'nov'],
-        ['дек', 'жел', 'dec']
-    ];
-
-    for (let i = 0; i < 12; i++) {
-        if (allMonthNames[i].some(prefix => str.startsWith(prefix))) return i;
+function setYearlyProgress(show, pct = 0, label = '') {
+    const wrap = document.getElementById('yearly-progress-wrap');
+    const bar = document.getElementById('yearly-progress-bar');
+    if (wrap) wrap.style.display = show ? 'block' : 'none';
+    if (bar) bar.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+    if (show) {
+        const txt = t('upload_ocr_progress')
+            .replace('{pct}', Math.round(pct))
+            .replace('{page}', label || '1/1');
+        setUploadStatus(txt, false);
     }
-    return rowIdx;
-}
-
-function parseRowsToMonthlyInputs(rows) {
-    const mode = currentState.workMode;
-    let importedCount = 0;
-
-    if (!Array.isArray(rows) || rows.length === 0) return 0;
-
-    // Detect if first row is a header
-    let startIdx = 0;
-    const firstCell = String(rows[0][0] ?? '').toLowerCase();
-    if (isNaN(parseInt(firstCell, 10)) && (firstCell.includes('мес') || firstCell.includes('ай') || firstCell.includes('month'))) {
-        startIdx = 1;
-    }
-
-    const numAt = (row, idx, def = 0) => {
-        if (idx >= row.length || row[idx] === '' || row[idx] === undefined || row[idx] === null) return def;
-        const cleaned = String(row[idx]).replace(/\s+/g, '').replace(',', '.');
-        const n = parseFloat(cleaned);
-        return isNaN(n) ? def : Math.max(0, n);
-    };
-
-    if (!currentState.monthlyInputs[mode]) currentState.monthlyInputs[mode] = {};
-
-    for (let r = startIdx; r < rows.length; r++) {
-        const row = rows[r];
-        if (!row || row.every(c => String(c ?? '').trim() === '')) continue;
-        const mIdx = resolveMonthIndex(row[0], importedCount);
-        if (mIdx < 0 || mIdx > 11) continue;
-
-        const base = getDefaultMonthHours(mode, mIdx);
-        base.norm = Math.max(1, numAt(row, 1, NORMS_2027[mIdx]));
-        base.total = numAt(row, 2, base.norm);
-        base.holiday = numAt(row, 3, 0);
-        base.night = numAt(row, 4, 0);
-        base.overtime = numAt(row, 5, 0);
-        base.training = numAt(row, 6, 0);
-        base.road = numAt(row, 7, 0);
-        base.shiftDays = numAt(row, 8, 0);
-
-        currentState.monthlyInputs[mode][mIdx] = base;
-        importedCount++;
-    }
-
-    return importedCount;
 }
 
 function parseDelimitedText(text) {
@@ -1896,65 +2425,181 @@ function parseDelimitedText(text) {
     if (!clean) return [];
     const lines = clean.split(/\r?\n/).filter(l => l.trim().length > 0);
     const first = lines[0];
-    const sep = first.includes(';') ? ';' : first.includes('\t') ? '\t' : ',';
+    const sep = first.includes('\t') ? '\t' : first.includes(';') ? ';' : ',';
     return lines.map(line => line.split(sep).map(cell => cell.trim().replace(/^"|"$/g, '')));
 }
 
-function processYearlyFile(file) {
-    const name = (file.name || '').toLowerCase();
-
-    if (name.endsWith('.xlsx') || name.endsWith('.xls')) {
-        if (typeof XLSX === 'undefined') {
-            setUploadStatus(t('upload_err'), true);
-            return;
-        }
-        const reader = new FileReader();
-        reader.onload = e => {
-            try {
-                const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
-                const firstSheet = wb.Sheets[wb.SheetNames[0]];
-                const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
-                finishYearlyImport(parseRowsToMonthlyInputs(rows));
-            } catch (err) {
-                setUploadStatus(t('upload_err'), true);
-            }
-        };
-        reader.readAsArrayBuffer(file);
+async function processYearlyFile(file, forceRotation = null) {
+    if (!window.TabysImporters) {
+        setUploadStatus(t('upload_err'), true);
         return;
     }
 
-    const reader = new FileReader();
-    reader.onload = e => {
-        try {
-            const text = String(e.target.result || '');
-            let count = 0;
-            if (name.endsWith('.json')) {
-                const parsed = JSON.parse(text);
-                const arr = Array.isArray(parsed) ? parsed : Object.values(parsed);
-                const rows = arr.map((item, i) => [
-                    item.month ?? (i + 1),
-                    item.norm ?? NORMS_2027[i],
-                    item.total ?? item.worked ?? item.hours ?? NORMS_2027[i],
-                    item.holiday ?? 0,
-                    item.night ?? 0,
-                    item.overtime ?? 0,
-                    item.training ?? 0,
-                    item.road ?? 0,
-                    item.shiftDays ?? item.days ?? 0
-                ]);
-                count = parseRowsToMonthlyInputs(rows);
-            } else {
-                count = parseRowsToMonthlyInputs(parseDelimitedText(text));
+    const isPdfOrImg = /\.(pdf|png|jpe?g|webp|bmp)$/i.test(file.name || '');
+    if (isPdfOrImg) {
+        setYearlyProgress(true, 10, '1/1');
+    }
+
+    try {
+        const res = await window.TabysImporters.parseScheduleDocument(
+            file,
+            NORMS_2027,
+            (pct, pageLabel) => setYearlyProgress(true, pct, pageLabel),
+            forceRotation
+        );
+
+        setYearlyProgress(false);
+
+        const shiftNames = res.shiftNames || [];
+        if (shiftNames.length === 0) {
+            // Keep file reference for PDF rotation retry even if 0 shifts found on first pass
+            if (isPdfOrImg) {
+                lastUploadedSchedule = {
+                    file,
+                    rotation: forceRotation !== null ? forceRotation : 90,
+                    shiftsMap: {},
+                    shiftNames: [],
+                    detectedMode: currentState.workMode,
+                    usedOcr: !!res.usedOcr,
+                    activeShift: null
+                };
+                renderShiftPicker();
             }
-            finishYearlyImport(count);
-        } catch (err) {
-            setUploadStatus(t('upload_err'), true);
+            setUploadStatus(t('upload_no_data'), true);
+            return;
         }
-    };
-    reader.readAsText(file, 'utf-8');
+
+        lastUploadedSchedule = {
+            file,
+            rotation: forceRotation !== null ? forceRotation : 90,
+            shiftsMap: res.shiftsMap,
+            shiftNames,
+            detectedMode: res.detectedMode || currentState.workMode,
+            usedOcr: !!res.usedOcr,
+            activeShift: shiftNames[0]
+        };
+
+        renderShiftPicker();
+        selectUploadedShift(shiftNames[0]);
+    } catch (err) {
+        console.error('Schedule import error:', err);
+        setYearlyProgress(false);
+        setUploadStatus(t('upload_err'), true);
+    }
 }
 
-function finishYearlyImport(count) {
+function renderShiftPicker() {
+    const picker = document.getElementById('yearly-shift-picker');
+    const chips = document.getElementById('yearly-shift-chips');
+    const rotBtn = document.getElementById('btn-rotate-rescan');
+    if (!picker || !chips) return;
+
+    if (!lastUploadedSchedule) {
+        picker.style.display = 'none';
+        return;
+    }
+
+    const { shiftNames, usedOcr, activeShift } = lastUploadedSchedule;
+    const showPicker = shiftNames.length > 1 || usedOcr;
+    picker.style.display = showPicker ? 'block' : 'none';
+    if (rotBtn) rotBtn.style.display = usedOcr ? 'inline-flex' : 'none';
+
+    chips.innerHTML = shiftNames.map(name => `
+        <button type="button" class="shift-chip ${name === activeShift ? 'active' : ''}" onclick="selectUploadedShift('${escapeHtml(name).replace(/'/g, "\\'")}')">
+            ${escapeHtml(name)}
+        </button>
+    `).join('');
+}
+
+function selectUploadedShift(shiftKey) {
+    if (!lastUploadedSchedule || !lastUploadedSchedule.shiftsMap[shiftKey]) return;
+    lastUploadedSchedule.activeShift = shiftKey;
+    renderShiftPicker();
+
+    const monthMap = lastUploadedSchedule.shiftsMap[shiftKey];
+    const targetMode = lastUploadedSchedule.detectedMode === 'shift' ? 'shift' : currentState.workMode;
+    if (targetMode !== currentState.workMode) {
+        currentState.workMode = targetMode;
+        updateWorkModeUI();
+    }
+
+    if (!currentState.monthlyInputs[currentState.workMode]) {
+        currentState.monthlyInputs[currentState.workMode] = {};
+    }
+
+    let count = 0;
+    Object.keys(monthMap).forEach(mStr => {
+        const mIdx = parseInt(mStr, 10);
+        if (isNaN(mIdx) || mIdx < 0 || mIdx > 11) return;
+        const base = getDefaultMonthHours(currentState.workMode, mIdx);
+        const item = monthMap[mIdx];
+        currentState.monthlyInputs[currentState.workMode][mIdx] = {
+            ...base,
+            norm: Math.max(1, Number(item.norm) || base.norm),
+            total: Math.max(0, Number(item.total) || 0),
+            holiday: Math.max(0, Number(item.holiday) || 0),
+            night: Math.max(0, Number(item.night) || 0),
+            overtime: Math.max(0, Number(item.overtime) || 0),
+            training: Math.max(0, Number(item.training) || 0),
+            road: Math.max(0, Number(item.road) || 0),
+            shiftDays: Math.max(0, Number(item.shiftDays) || 0)
+        };
+        count++;
+    });
+
+    finishYearlyImport(count, lastUploadedSchedule.shiftNames.length > 1 ? shiftKey : '');
+}
+
+function rescanLastPdfRotated() {
+    if (!lastUploadedSchedule || !lastUploadedSchedule.file) return;
+    const order = [90, 0, 270, 180];
+    const curIdx = order.indexOf(lastUploadedSchedule.rotation);
+    const nextRot = order[(curIdx + 1) % order.length];
+    processYearlyFile(lastUploadedSchedule.file, nextRot);
+}
+
+function toggleYearlyPasteBox() {
+    const box = document.getElementById('yearly-paste-box');
+    if (!box) return;
+    const isHidden = box.style.display === 'none' || !box.style.display;
+    box.style.display = isHidden ? 'block' : 'none';
+    if (isHidden) {
+        document.getElementById('yearly-paste-input')?.focus();
+    }
+}
+
+function applyPastedYearlyData() {
+    const input = document.getElementById('yearly-paste-input');
+    const raw = input ? input.value.trim() : '';
+    if (!raw || !window.TabysImporters) {
+        setUploadStatus(t('upload_err'), true);
+        return;
+    }
+
+    const matrix = parseDelimitedText(raw);
+    const res = window.TabysImporters.extractMultiShiftFromMatrix(matrix, NORMS_2027);
+    if (!res.shiftNames || res.shiftNames.length === 0) {
+        setUploadStatus(t('upload_no_data'), true);
+        return;
+    }
+
+    lastUploadedSchedule = {
+        file: null,
+        rotation: 0,
+        shiftsMap: res.shiftsMap,
+        shiftNames: res.shiftNames,
+        detectedMode: res.detectedMode || currentState.workMode,
+        usedOcr: false,
+        activeShift: res.shiftNames[0]
+    };
+
+    renderShiftPicker();
+    selectUploadedShift(res.shiftNames[0]);
+    const box = document.getElementById('yearly-paste-box');
+    if (box) box.style.display = 'none';
+}
+
+function finishYearlyImport(count, shiftLabel = '') {
     if (count <= 0) {
         setUploadStatus(t('upload_err'), true);
         return;
@@ -1963,7 +2608,8 @@ function finishYearlyImport(count) {
     loadMonthFieldsToUI();
     _calculate();
     renderYearlyTable();
-    setUploadStatus(t('upload_ok').replace('{count}', count), false);
+    const suffix = shiftLabel ? ` (${shiftLabel})` : '';
+    setUploadStatus(t('upload_ok').replace('{count}', count) + suffix, false);
 }
 
 function buildYearlyCSV(useCurrentData) {
@@ -2027,6 +2673,11 @@ function collectPayslipLines(r) {
     if (r.vacationPay > 0) earnings.push({ label: t('row_vacation_pay'), formula: r.vacationFormula, value: r.vacationPay });
     if (r.resortAllowance > 0) earnings.push({ label: t('row_resort'), formula: r.resortFormula, value: r.resortAllowance });
     if (r.sickPay > 0) earnings.push({ label: t('row_sick'), formula: r.sickFormula, value: r.sickPay });
+    if (Array.isArray(r.allowanceBreakdown)) {
+        r.allowanceBreakdown.forEach(item => {
+            earnings.push({ label: item.label, formula: item.formula, value: item.amount });
+        });
+    }
     if (r.otherGross > 0) earnings.push({ label: t('row_other_gross'), formula: t('formula_manual'), value: r.otherGross });
 
     const deductions = [];

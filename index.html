@@ -187,6 +187,24 @@
 
         <!-- TAB 2: CALCULATOR -->
         <div id="tab-calc" style="display: none;">
+            <!-- Автонастройка по расчётному листку -->
+            <section class="card payslip-import-card gsap-reveal">
+                <div class="payslip-import-row">
+                    <div class="payslip-import-info">
+                        <div class="payslip-import-title" data-i18n="payslip_card_title">Автонастройка по расчётному листку</div>
+                        <div class="payslip-import-sub" data-i18n="payslip_card_sub">Загрузите расчётный лист (PDF, Excel или фото) — Tabys сам найдёт оклад, премию, все доплаты и удержания вашей компании.</div>
+                    </div>
+                    <input type="file" id="payslip-file-input" accept=".pdf,.xlsx,.xls,.csv,.tsv,.png,.jpg,.jpeg,.webp" style="display:none" onchange="handlePayslipFileUpload(event)">
+                    <button type="button" class="btn-accent payslip-upload-btn" onclick="document.getElementById('payslip-file-input').click()" data-i18n="btn_upload_payslip">
+                        📄 Загрузить листок
+                    </button>
+                </div>
+                <div class="payslip-privacy-row">
+                    <span class="privacy-note" data-i18n="privacy_local_note">🔒 Файл обрабатывается локально в браузере и никуда не отправляется</span>
+                    <span class="upload-status inline-status" id="payslip-upload-status"></span>
+                </div>
+            </section>
+
             <section class="card gsap-reveal">
                 <div class="card-title" data-i18n="card_work_mode">Формат работы</div>
                 <div class="toggle-group">
@@ -217,7 +235,7 @@
                         <input type="number" id="bonus-percent" min="0" step="0.5" placeholder="0" oninput="calculate()">
                     </div>
                     <div class="field">
-                        <label data-i18n="label_other_gross">Прочие начисления (Gross, ₸)</label>
+                        <label data-i18n="label_other_gross">Разовое начисление (Gross, ₸)</label>
                         <input type="number" id="input-other-gross" min="0" placeholder="0" oninput="onHoursInput()">
                     </div>
                 </div>
@@ -291,16 +309,22 @@
                         <input type="checkbox" id="joint-role" onchange="toggleSection('joint-role', 'joint-details')">
                         <div class="checkbox-label">
                             <span class="main-label" data-i18n="label_joint">Дополнительная надбавка (%)</span>
-                            <span class="sub-label" data-i18n="sub_joint">Процентная доплата к окладу за весь месяц или период</span>
+                            <span class="sub-label" data-i18n="sub_joint">Процентная доплата к окладу (по часам, периоду или за весь месяц)</span>
                         </div>
                     </label>
 
                     <div id="joint-details" class="expandable-box" style="display: none;">
-                        <div class="field">
-                            <label data-i18n="label_joint_percent">Процент надбавки (%)</label>
-                            <input type="number" id="joint-percent" min="0" step="1" value="30" placeholder="30" oninput="calculate()">
-                        </div>
                         <div class="grid-2">
+                            <div class="field">
+                                <label data-i18n="label_joint_percent">Процент надбавки (%)</label>
+                                <input type="number" id="joint-percent" min="0" step="1" value="30" placeholder="30" oninput="calculate()">
+                            </div>
+                            <div class="field">
+                                <label data-i18n="label_joint_hours">Часы надбавки (ч, необязательно)</label>
+                                <input type="number" id="joint-hours" min="0" step="0.5" placeholder="0" oninput="calculate()">
+                            </div>
+                        </div>
+                        <div class="grid-2" style="margin-top:8px;">
                             <div class="field">
                                 <label data-i18n="label_joint_period">Период с</label>
                                 <input type="date" id="joint-start" onchange="calculate()">
@@ -311,7 +335,7 @@
                             </div>
                         </div>
                         <div class="field-hint" data-i18n="joint_period_hint">
-                            * Необязательно. Если даты не указаны — надбавка считается за весь месяц
+                            * Укажите точные часы либо даты. Если оставить пустым — надбавка считается за все отработанные часы месяца
                         </div>
                     </div>
 
@@ -339,7 +363,7 @@
                             <label id="avg-wage-label" data-i18n="label_avg_daily_wage">Средний дневной заработок (₸/день)</label>
                             <input type="number" id="avg-daily-wage" min="0" placeholder="0" oninput="calculate()">
                             <div class="field-hint" id="avg-wage-hint" data-i18n="sub_avg_daily_wage">
-                                Если оставить пустым — автооценка от оклада (оклад / 20.50 раб. дней в 2027 г.)
+                                Если оставить пустым — автооценка от оклада (оклад / 20.58 раб. дней в 2027 г.)
                             </div>
                         </div>
 
@@ -454,6 +478,46 @@
                 </div>
             </section>
 
+            <!-- Универсальный конструктор доплат и премий -->
+            <section class="card gsap-reveal" id="allowances-card">
+                <div class="card-title" data-i18n="card_custom_allowances">Доплаты и премии компании</div>
+                <div class="field-hint" style="margin-top: -6px; margin-bottom: 12px;" data-i18n="allowances_hint">
+                    Добавьте постоянные доплаты (каждый месяц) или календарные премии (например, в марте / октябре / декабре) — они автоматически войдут в годовой расчёт.
+                </div>
+
+                <div class="deduction-form">
+                    <div class="grid-2">
+                        <div class="field">
+                            <label data-i18n="label_allow_name">Название (необязательно)</label>
+                            <input type="text" id="allow-name" data-i18n-placeholder="placeholder_allow_name" placeholder="Напр. Доплата 1 или Премия">
+                        </div>
+                        <div class="field">
+                            <label data-i18n="label_allow_schedule">Когда начисляется</label>
+                            <select id="allow-schedule"></select>
+                        </div>
+                    </div>
+                    <div class="grid-2" style="margin-top:8px;">
+                        <div class="field">
+                            <label data-i18n="label_allow_type">Способ расчёта</label>
+                            <select id="allow-type">
+                                <option value="fixed" data-i18n="allow_type_fixed">Фикс. сумма (₸)</option>
+                                <option value="mrp" data-i18n="allow_type_mrp">В МРП (2027: 4 693 ₸)</option>
+                                <option value="percent_base" data-i18n="allow_type_pct_base">% от основной оплаты</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label data-i18n="label_allow_value">Значение (₸, МРП или %)</label>
+                            <input type="number" id="allow-value" min="0" step="0.5" placeholder="0">
+                        </div>
+                    </div>
+                    <button type="button" class="btn-secondary-full" style="margin-top:8px;" onclick="addCustomAllowance()" data-i18n="btn_add_allowance">
+                        + Добавить доплату
+                    </button>
+                </div>
+
+                <div id="custom-allowances-list" class="custom-deductions-list"></div>
+            </section>
+
             <!-- Универсальные обезличенные удержания -->
             <section class="card gsap-reveal" id="deductions-card">
                 <div class="card-title" data-i18n="card_custom_deductions">Дополнительные удержания</div>
@@ -510,22 +574,43 @@
             <section class="card">
                 <div class="card-title" data-i18n="yearly_upload_title">Загрузка годового плана часов (2027)</div>
                 <div class="field-hint" style="margin-top: -6px; margin-bottom: 14px;" data-i18n="yearly_upload_desc">
-                    Загрузите свой файл с часами на 12 месяцев (CSV, Excel .xlsx или JSON), чтобы автоматически рассчитать доход на весь 2027 год, либо заполните таблицу вручную ниже.
+                    Загрузите рабочий график в PDF, Excel (.xlsx/.xls), CSV, JSON или фото — Tabys извлечёт часы по месяцам (включая выбор смены, если их несколько) и рассчитает доход за весь год с учётом всех доплат.
                 </div>
 
-                <input type="file" id="yearly-file-input" accept=".csv,.tsv,.xlsx,.xls,.json" style="display:none" onchange="handleYearlyFileUpload(event)">
+                <input type="file" id="yearly-file-input" accept=".pdf,.xlsx,.xls,.csv,.tsv,.json,.png,.jpg,.jpeg,.webp" style="display:none" onchange="handleYearlyFileUpload(event)">
 
                 <div class="upload-dropzone" id="yearly-dropzone" onclick="document.getElementById('yearly-file-input').click()">
                     <div class="upload-icon">📄</div>
-                    <div class="upload-title" data-i18n="upload_drop_title">Нажмите или перетащите файл (CSV / Excel / JSON)</div>
-                    <div class="upload-sub" data-i18n="upload_drop_sub">Колонки: Месяц, Норма, Отработано, Праздничные, Ночные, Сверхурочные, В пути, Дней</div>
+                    <div class="upload-title" data-i18n="upload_drop_title">Нажмите или перетащите файл (PDF / Excel / CSV / Фото)</div>
+                    <div class="upload-sub" data-i18n="upload_drop_sub">Поддерживаются цифровые и сканированные PDF, Excel с несколькими сменами и шаблон CSV</div>
+                    <div class="ocr-progress-wrap" id="yearly-progress-wrap">
+                        <div class="ocr-progress-track">
+                            <div class="ocr-progress-fill" id="yearly-progress-bar"></div>
+                        </div>
+                    </div>
                     <div class="upload-status" id="yearly-upload-status"></div>
                 </div>
 
+                <!-- Выбор смены (появляется, если в загруженном файле несколько смен/вахт) -->
+                <div id="yearly-shift-picker" class="shift-picker-box" style="display: none;">
+                    <div class="shift-picker-header">
+                        <span class="shift-picker-title" data-i18n="shift_picker_title">Найдены смены в файле — выберите вашу:</span>
+                        <button type="button" class="btn-ghost" id="btn-rotate-rescan" style="display:none; padding:5px 10px; font-size:11.5px;" onclick="rescanLastPdfRotated()" data-i18n="btn_rotate_rescan">↻ Повернуть скан</button>
+                    </div>
+                    <div id="yearly-shift-chips" class="shift-chips"></div>
+                </div>
+
                 <div class="yearly-toolbar">
-                    <button type="button" class="btn-ghost" onclick="downloadYearlyTemplateCSV()" data-i18n="btn_download_tpl">⬇ Скачать шаблон CSV</button>
-                    <button type="button" class="btn-ghost" onclick="exportYearlyCSV()" data-i18n="btn_export_csv">⬆ Экспорт моих часов</button>
+                    <button type="button" class="btn-ghost" onclick="toggleYearlyPasteBox()" data-i18n="btn_paste_excel">📋 Вставить из Excel</button>
+                    <button type="button" class="btn-ghost" onclick="downloadYearlyTemplateCSV()" data-i18n="btn_download_tpl">⬇ Шаблон CSV</button>
+                    <button type="button" class="btn-ghost" onclick="exportYearlyCSV()" data-i18n="btn_export_csv">⬆ Экспорт часов</button>
                     <button type="button" class="btn-ghost" onclick="fillYearlyWithNorms2027()" data-i18n="btn_fill_norms">↺ По норме 2027</button>
+                </div>
+
+                <!-- Быстрая вставка таблицы из Excel -->
+                <div id="yearly-paste-box" class="paste-box" style="display: none;">
+                    <textarea id="yearly-paste-input" data-i18n-placeholder="paste_excel_placeholder" placeholder="Скопируйте строки из Excel (Месяц, Норма, Отработано, Праздн., Ночные...) и вставьте сюда"></textarea>
+                    <button type="button" class="btn-accent" onclick="applyPastedYearlyData()" data-i18n="btn_apply_paste">Применить вставленные данные</button>
                 </div>
 
                 <div class="yearly-table-wrap">
@@ -721,14 +806,14 @@
                     <span class="announce-icon">📅</span>
                     <div>
                         <strong data-i18n="announce_item1_title">Актуальные показатели 2027 года</strong>
-                        <span data-i18n="announce_item1_desc">МРП 4 693 ₸, МЗП 110 000 ₸, вычет 30 МРП (140 790 ₸) и официальный календарь 2027 года (1 968 ч).</span>
+                        <span data-i18n="announce_item1_desc">МРП 4 693 ₸, МЗП 110 000 ₸, вычет 30 МРП (140 790 ₸) и официальный календарь 2027 года (247 дн. = 1 976 ч).</span>
                     </div>
                 </li>
                 <li>
                     <span class="announce-icon">📂</span>
                     <div>
-                        <strong data-i18n="announce_item2_title">Загрузка годового плана и точные отпускные</strong>
-                        <span data-i18n="announce_item2_desc">Загружайте часы на весь год (CSV/Excel), рассчитывайте отпускные отдельно для Офиса и Вахты (Правила №908) и добавляйте курортно-санаторные.</span>
+                        <strong data-i18n="announce_item2_title">Импорт графика (PDF/Excel) и расчётного листка</strong>
+                        <span data-i18n="announce_item2_desc">Загрузите график работы на год и свой расчётный лист — Tabys сам добавит доплаты компании, выберет смену и рассчитает доход за 12 месяцев.</span>
                     </div>
                 </li>
                 <li>
@@ -752,6 +837,22 @@
         </div>
     </div>
 
+    <!-- Модалка подтверждения импорта расчётного листка -->
+    <div id="payslip-modal-overlay" class="donate-modal-overlay" onclick="togglePayslipModal(false)">
+        <div class="payslip-modal-card" onclick="event.stopPropagation()">
+            <button class="donate-modal-close" onclick="togglePayslipModal(false)" aria-label="Закрыть">✕</button>
+            <div class="announcement-badge" data-i18n="payslip_modal_badge">АВТОРАЗБОР РАСЧЁТНОГО ЛИСТКА</div>
+            <h2 class="announcement-title" data-i18n="payslip_modal_title">Найдены параметры компании</h2>
+            <p class="announcement-lead" data-i18n="payslip_modal_lead">
+                Проверьте найденные данные, отметьте нужные доплаты и удержания — они применятся ко всем расчётам и годовому прогнозу.
+            </p>
+            <div id="payslip-modal-body"></div>
+            <button type="button" class="btn-add" style="margin-top: 12px;" onclick="applyParsedPayslip()" data-i18n="btn_apply_payslip">
+                Применить в калькулятор
+            </button>
+        </div>
+    </div>
+
     <!-- Donate QR Modal -->
     <div id="donate-modal-overlay" class="donate-modal-overlay" onclick="toggleDonateModal(false)">
         <div class="donate-modal-card" onclick="event.stopPropagation()">
@@ -762,6 +863,7 @@
         </div>
     </div>
 
+    <script src="importers.js"></script>
     <script src="main.js"></script>
 </body>
 </html>
