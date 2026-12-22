@@ -256,7 +256,10 @@ const TRANSLATIONS = {
         label_allow_type: "Способ расчёта",
         allow_type_fixed: "Фикс. сумма (₸)",
         allow_type_mrp: "В МРП (2027: 4 693 ₸)",
+        allow_type_mrp_short: "В МРП",
+        allow_type_pct_salary: "% от оклада",
         allow_type_pct_base: "% от основной оплаты",
+        allow_badge_salary: "оклад",
         label_allow_value: "Значение (₸, МРП или %)",
         btn_add_allowance: "+ Добавить доплату",
         allow_default_name: "Доплата",
@@ -276,6 +279,9 @@ const TRANSLATIONS = {
         summary_net: "Зарплата на руки (Net)",
         summary_gross: "Всего начислено (Gross)",
         summary_tax: "Налоги и удержания",
+        aside_bonus_line: "Премия",
+        aside_allowances_line: "Доплаты и премии",
+        aside_taxes_line: "Налоги",
         card_export_payslip: "Расчётный листок",
         btn_export_png: "Скачать PNG",
         btn_copy_text: "Скопировать сводку",
@@ -299,6 +305,22 @@ const TRANSLATIONS = {
         alloc_taxes: "Налоги и удерж.",
         alloc_expenses: "Расходы",
         alloc_free: "Остаётся тебе",
+        yearly_bonuses_title: "Премии в годовом расчёте",
+        yearly_bonuses_sub: "Ежемесячная премия (%) и календарные / праздничные премии автоматически добавляются к нужным месяцам ниже.",
+        label_monthly_bonus_short: "Ежемес. премия (%)",
+        holiday_presets_label: "Быстро добавить к празднику (сумму укажите свою):",
+        preset_nauryz: "Наурыз",
+        preset_nauryz_chip: "+ Наурыз (Март)",
+        preset_prof: "Проф. праздник",
+        preset_prof_chip: "+ Проф. праздник (Сен)",
+        preset_republic: "День Республики",
+        preset_republic_chip: "+ День Республики (Окт)",
+        preset_independence: "День Независимости",
+        preset_independence_chip: "+ День Независимости (Дек)",
+        preset_annual: "13-я / Годовая премия",
+        preset_annual_chip: "+ 13-я / Годовая (Дек)",
+        placeholder_holiday_name: "Название премии (напр. Наурыз или Проф. праздник)",
+        btn_add_short: "+ Добавить",
         yearly_upload_title: "Загрузка годового плана часов",
         yearly_upload_desc: "Загрузите рабочий график в PDF, Excel (.xlsx/.xls), CSV, JSON или фото — Tabys извлечёт часы по месяцам (включая выбор смены, если их несколько) и рассчитает доход за весь год с учётом всех доплат.",
         upload_drop_title: "Нажмите или перетащите файл (PDF / Excel / CSV / Фото)",
@@ -327,6 +349,7 @@ const TRANSLATIONS = {
         col_overtime: "Сверх.",
         col_road: "В пути",
         col_days: "Дней",
+        col_bonuses: "Премии",
         col_net: "На руки (Net)",
         yearly_total_label: "Итого за",
         month_short_jan: "Янв",
@@ -569,7 +592,10 @@ const TRANSLATIONS = {
         label_allow_type: "Есептеу тәсілі",
         allow_type_fixed: "Тұрақты сома (₸)",
         allow_type_mrp: "АЕК-пен (2027: 4 693 ₸)",
+        allow_type_mrp_short: "АЕК-пен",
+        allow_type_pct_salary: "Окладтан %",
         allow_type_pct_base: "Негізгі төлемнен %",
+        allow_badge_salary: "оклад",
         label_allow_value: "Мәні (₸, АЕК немесе %)",
         btn_add_allowance: "+ Үстеме қосу",
         allow_default_name: "Үстеме",
@@ -589,6 +615,9 @@ const TRANSLATIONS = {
         summary_net: "Қолға тиетін табыс (Net)",
         summary_gross: "Барлығы есептелді (Gross)",
         summary_tax: "Салықтар мен ұстап қалулар",
+        aside_bonus_line: "Сыйлықақы",
+        aside_allowances_line: "Үстемелер мен сыйлықақы",
+        aside_taxes_line: "Салықтар",
         card_export_payslip: "Есептік парақша",
         btn_export_png: "PNG жүктеу",
         btn_copy_text: "Мәтінді көшіру",
@@ -612,6 +641,22 @@ const TRANSLATIONS = {
         alloc_taxes: "Салықтар мен ұстап қалу",
         alloc_expenses: "Шығындар",
         alloc_free: "Өзіңізде қалады",
+        yearly_bonuses_title: "Жылдық есептегі сыйлықақылар",
+        yearly_bonuses_sub: "Ай сайынғы сыйлықақы (%) және күнтізбелік / мерекелік сыйлықақылар төмендегі қажетті айларға автоматты қосылады.",
+        label_monthly_bonus_short: "Ай сайынғы сыйлықақы (%)",
+        holiday_presets_label: "Мерекеге тез қосу (сомасын өзіңіз енгізіңіз):",
+        preset_nauryz: "Наурыз",
+        preset_nauryz_chip: "+ Наурыз (Нау)",
+        preset_prof: "Кәсіби мереке",
+        preset_prof_chip: "+ Кәсіби мереке (Қыр)",
+        preset_republic: "Республика күні",
+        preset_republic_chip: "+ Республика күні (Қаз)",
+        preset_independence: "Тәуелсіздік күні",
+        preset_independence_chip: "+ Тәуелсіздік күні (Жел)",
+        preset_annual: "13-ші / Жылдық сыйлықақы",
+        preset_annual_chip: "+ 13-ші / Жылдық (Жел)",
+        placeholder_holiday_name: "Сыйлықақы атауы (мыс. Наурыз немесе Кәсіби мереке)",
+        btn_add_short: "+ Қосу",
         yearly_upload_title: "Жылдық сағат жоспарын жүктеу",
         yearly_upload_desc: "Жұмыс кестесін PDF, Excel (.xlsx/.xls), CSV, JSON немесе фото түрінде жүктеңіз — Tabys айлар бойынша сағаттарды (бірнеше ауысым болса таңдаумен) шығарып, бүкіл жылдың табысын есептейді.",
         upload_drop_title: "Файлды таңдаңыз немесе сүйреп әкеліңіз (PDF / Excel / CSV / Фото)",
@@ -640,6 +685,7 @@ const TRANSLATIONS = {
         col_overtime: "Үстеме",
         col_road: "Жолда",
         col_days: "Күн",
+        col_bonuses: "Сыйлықақы",
         col_net: "Қолға (Net)",
         yearly_total_label: "Қорытынды",
         month_short_jan: "Қаң",
@@ -1035,6 +1081,9 @@ function initApp() {
     const bonusEl = document.getElementById('bonus-percent');
     if (bonusEl) bonusEl.value = currentState.bonusPercent || '';
 
+    const yearlyBonusEl = document.getElementById('yearly-bonus-percent');
+    if (yearlyBonusEl) yearlyBonusEl.value = currentState.bonusPercent || '';
+
     const jointEl = document.getElementById('joint-role');
     if (jointEl) {
         jointEl.checked = currentState.joint;
@@ -1428,14 +1477,96 @@ function onHoursInput() {
 // UNIVERSAL CUSTOM ALLOWANCES & COMPANY BONUSES
 // =====================================================
 function renderAllowanceScheduleDropdown() {
-    const sel = document.getElementById('allow-schedule');
-    if (!sel) return;
-    const prev = sel.value || 'monthly';
     const months = TRANSLATIONS[currentState.lang].months;
-    sel.innerHTML =
+    const optsHtml =
         `<option value="monthly">${t('allow_sched_monthly')}</option>` +
         months.map((m, i) => `<option value="${i}">${m}</option>`).join('');
-    sel.value = prev;
+
+    ['allow-schedule', 'yearly-allow-schedule'].forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        const prev = sel.value || (id === 'yearly-allow-schedule' ? '2' : 'monthly');
+        sel.innerHTML = optsHtml;
+        sel.value = prev;
+    });
+}
+
+function onYearlyBonusInput(rawVal) {
+    const bonusEl = document.getElementById('bonus-percent');
+    if (bonusEl) bonusEl.value = rawVal;
+    _calculate();
+    renderYearlyTable();
+}
+
+function prefillHolidayBonus(nameKey, monthIdx) {
+    const nameEl = document.getElementById('yearly-allow-name');
+    const schedEl = document.getElementById('yearly-allow-schedule');
+    const valEl = document.getElementById('yearly-allow-value');
+    if (nameEl) nameEl.value = t(nameKey);
+    if (schedEl) schedEl.value = String(monthIdx);
+    if (valEl) valEl.focus();
+}
+
+function addYearlyBonus() {
+    const nameEl = document.getElementById('yearly-allow-name');
+    const schedEl = document.getElementById('yearly-allow-schedule');
+    const typeEl = document.getElementById('yearly-allow-type');
+    const valEl = document.getElementById('yearly-allow-value');
+
+    const rawName = nameEl ? nameEl.value.trim() : '';
+    const schedule = schedEl ? schedEl.value : 'monthly';
+    const type = typeEl ? typeEl.value : 'fixed';
+    const value = parseFloat(valEl?.value);
+
+    if (isNaN(value) || value <= 0) return;
+
+    currentState.customAllowances.push({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        name: rawName,
+        schedule,
+        type,
+        value,
+        enabled: true
+    });
+
+    if (nameEl) nameEl.value = '';
+    if (valEl) valEl.value = '';
+
+    savePersistentState();
+    _calculate();
+    renderYearlyTable();
+}
+
+function formatAllowanceBadge(a) {
+    if (a.type === 'mrp') return `${a.value} ${t('cal_mrp_short')}`;
+    if (a.type === 'percent_salary') return `${a.value}% (${t('allow_badge_salary')})`;
+    if (a.type === 'percent_base') return `${a.value}%`;
+    return formatCurrency(a.value);
+}
+
+function renderYearlyAllowanceChips() {
+    const box = document.getElementById('yearly-allowances-chips');
+    if (!box) return;
+    if (currentState.customAllowances.length === 0) {
+        box.innerHTML = '';
+        return;
+    }
+
+    box.innerHTML = currentState.customAllowances.map((a, idx) => {
+        const name = escapeHtml(getAllowanceDisplayName(a, idx));
+        const sched = escapeHtml(getAllowanceScheduleLabel(a.schedule));
+        const valText = escapeHtml(formatAllowanceBadge(a));
+        return `
+            <div class="yearly-bonus-chip ${a.enabled ? '' : 'disabled'}">
+                <label class="yearly-bonus-chip-check">
+                    <input type="checkbox" ${a.enabled ? 'checked' : ''} onchange="toggleCustomAllowance(${a.id})">
+                    <span class="yb-name">${name}</span>
+                    <span class="yb-meta">${sched} • ${valText}</span>
+                </label>
+                <button type="button" class="yb-del" onclick="deleteCustomAllowance(${a.id})" aria-label="Delete">✕</button>
+            </div>
+        `;
+    }).join('');
 }
 
 function addCustomAllowance() {
@@ -1499,6 +1630,7 @@ function getAllowanceScheduleLabel(schedule) {
 }
 
 function renderCustomAllowances(computedMap = {}) {
+    renderYearlyAllowanceChips();
     const container = document.getElementById('custom-allowances-list');
     if (!container) return;
 
@@ -1509,11 +1641,7 @@ function renderCustomAllowances(computedMap = {}) {
 
     container.innerHTML = currentState.customAllowances.map((a, idx) => {
         const displayName = escapeHtml(getAllowanceDisplayName(a, idx));
-        const badgeText = a.type === 'mrp'
-            ? `${a.value} МРП`
-            : a.type === 'percent_base'
-                ? `${a.value}%`
-                : formatCurrency(a.value);
+        const badgeText = formatAllowanceBadge(a);
         const schedLabel = escapeHtml(getAllowanceScheduleLabel(a.schedule));
         const computedVal = computedMap[a.id] || 0;
         const activeThisMonth = a.schedule === 'monthly' || Number(a.schedule) === currentState.selectedMonth;
@@ -2199,6 +2327,9 @@ function computeMonthPayroll(monthIdx, hoursData, options) {
         if (a.type === 'mrp') {
             amount = Math.round(Math.max(0, a.value) * CONFIG.MRP_2027);
             formula = `${a.value} МРП × ${CONFIG.MRP_2027.toLocaleString('ru-RU')} ₸`;
+        } else if (a.type === 'percent_salary') {
+            amount = Math.round(salary * (Math.max(0, a.value) / 100));
+            formula = `${Math.round(salary).toLocaleString('ru-RU')} ₸ × ${a.value}%`;
         } else if (a.type === 'percent_base') {
             amount = Math.round(basicPay * (Math.max(0, a.value) / 100));
             formula = `${Math.round(basicPay).toLocaleString('ru-RU')} ₸ × ${a.value}%`;
@@ -2440,6 +2571,7 @@ function _calculate() {
     updateDisplay(result, { totalExpenses, expenseRatio, isCritical, freeBalance });
     renderGoals(freeBalance);
     calculateYearlyProjection(options);
+    if (currentState.activeTab === 'yearly') renderYearlyTable();
 }
 
 function renderVacationLivePreview(meta) {
@@ -2488,17 +2620,36 @@ function updateDisplay(r, budget) {
     const mobPill = document.getElementById('mobile-period-pill');
     if (mobPill) mobPill.textContent = `${monthName.slice(0, 3)} ${CALC_YEAR} ▾`;
 
-    // Стоимость 1 часа и 1 дня на руки (Обзор + Детализация)
+    // Стоимость 1 часа и 1 дня на руки (Обзор + Детализация + Калькулятор)
     const hourStr = formatCurrency(r.netPerHour);
     const dayStr = formatCurrency(r.netPerDay);
-    ['dash-hour-net', 'det-hour-net'].forEach(id => {
+    ['dash-hour-net', 'det-hour-net', 'calc-hour-net'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.textContent = hourStr;
     });
-    ['dash-day-net', 'det-day-net'].forEach(id => {
+    ['dash-day-net', 'det-day-net', 'calc-day-net'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.textContent = dayStr;
     });
+
+    // Компактная живая сводка в правой панели Калькулятора (десктоп)
+    const asideMini = document.getElementById('calc-aside-mini');
+    if (asideMini) {
+        const miniRows = [
+            { label: t('row_basic'), val: formatCurrency(r.basicPay), cls: '' }
+        ];
+        if (r.bonusPay > 0) miniRows.push({ label: `${t('aside_bonus_line')} (${r.bonusPercent}%)`, val: `+${formatCurrency(r.bonusPay)}`, cls: 'pos' });
+        if (r.totalCustomAllowances > 0) miniRows.push({ label: t('aside_allowances_line'), val: `+${formatCurrency(r.totalCustomAllowances)}`, cls: 'pos' });
+        if (r.shiftAllowance > 0) miniRows.push({ label: t('row_shift'), val: `+${formatCurrency(r.shiftAllowance)}`, cls: 'pos' });
+        if (r.roadPay > 0) miniRows.push({ label: t('row_road'), val: `+${formatCurrency(r.roadPay)}`, cls: 'pos' });
+        miniRows.push({ label: t('aside_taxes_line'), val: `−${formatCurrency(r.totalTaxes)}`, cls: 'neg' });
+        asideMini.innerHTML = miniRows.map(item => `
+            <div class="aside-mini-row">
+                <span>${item.label}</span>
+                <strong class="${item.cls}">${item.val}</strong>
+            </div>
+        `).join('');
+    }
 
     // Визуальная разбивка "Куда уходит зарплата" (от Gross)
     updateSalaryAllocationBar(r.totalGross, r.totalDeductions, budget.totalExpenses, budget.freeBalance);
@@ -2713,6 +2864,12 @@ function renderYearlyTable() {
     const months = TRANSLATIONS[currentState.lang].months;
     const options = readCurrentOptionsFromUI();
 
+    const ybInput = document.getElementById('yearly-bonus-percent');
+    if (ybInput && document.activeElement !== ybInput) {
+        ybInput.value = options.bonusPercent || '';
+    }
+    renderYearlyAllowanceChips();
+
     thead.innerHTML = `
         <tr>
             <th>${t('col_month')}</th>
@@ -2721,23 +2878,36 @@ function renderYearlyTable() {
             <th>${t('col_holiday')}</th>
             <th>${t('col_night')}</th>
             ${isShift ? `<th>${t('col_road')}</th><th>${t('col_days')}</th>` : `<th>${t('col_overtime')}</th>`}
+            <th style="text-align:right">${t('col_bonuses')}</th>
             <th style="text-align:right">${t('col_net')}</th>
         </tr>
     `;
 
     let totalHoursSum = 0;
+    let totalBonusesSum = 0;
     let totalNetSum = 0;
     let rowsHtml = '';
 
     for (let m = 0; m < 12; m++) {
         const h = getMonthHours(currentState.workMode, m, false);
         const res = computeMonthPayroll(m, h, options);
+        const monthBonuses = (res.bonusPay || 0) + (res.totalCustomAllowances || 0);
         totalHoursSum += h.total;
+        totalBonusesSum += monthBonuses;
         totalNetSum += res.totalNet;
+
+        // Holiday / month-specific bonus pills for this month
+        const monthSpecialTags = (currentState.customAllowances || [])
+            .filter(a => a.enabled && a.schedule !== 'monthly' && Number(a.schedule) === m)
+            .map((a, idx) => `<span class="yearly-month-tag">${escapeHtml(getAllowanceDisplayName(a, idx))}</span>`)
+            .join('');
 
         rowsHtml += `
             <tr class="${m === currentState.selectedMonth ? 'current-row' : ''}">
-                <td class="yearly-month-cell">${months[m]}</td>
+                <td class="yearly-month-cell">
+                    <div>${months[m]}</div>
+                    ${monthSpecialTags ? `<div class="yearly-month-tags">${monthSpecialTags}</div>` : ''}
+                </td>
                 <td><input type="number" min="1" step="0.5" value="${h.norm}" onchange="updateYearlyCell(${m}, 'norm', this.value)"></td>
                 <td><input type="number" min="0" step="0.5" value="${h.total}" onchange="updateYearlyCell(${m}, 'total', this.value)"></td>
                 <td><input type="number" min="0" step="0.5" value="${h.holiday || 0}" onchange="updateYearlyCell(${m}, 'holiday', this.value)"></td>
@@ -2747,6 +2917,7 @@ function renderYearlyTable() {
                        <td><input type="number" min="0" step="1" value="${h.shiftDays || 0}" onchange="updateYearlyCell(${m}, 'shiftDays', this.value)"></td>`
                     : `<td><input type="number" min="0" step="0.5" value="${h.overtime || 0}" onchange="updateYearlyCell(${m}, 'overtime', this.value)"></td>`
                 }
+                <td class="yearly-bonus-cell">${monthBonuses > 0 ? `+${formatCurrency(monthBonuses)}` : '—'}</td>
                 <td class="yearly-net-cell">${formatCurrency(res.totalNet)}</td>
             </tr>
         `;
@@ -2760,6 +2931,7 @@ function renderYearlyTable() {
             <td colspan="2" class="yearly-month-cell">${t('yearly_total_label')} ${CALC_YEAR}</td>
             <td><strong>${Math.round(totalHoursSum * 10) / 10} ${t('formula_hours_unit')}</strong></td>
             <td colspan="${colSpanMid}"></td>
+            <td class="yearly-bonus-cell">${totalBonusesSum > 0 ? `+${formatCurrency(totalBonusesSum)}` : '—'}</td>
             <td class="yearly-net-cell">${formatCurrency(totalNetSum)}</td>
         </tr>
     `;

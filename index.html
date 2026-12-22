@@ -63,15 +63,6 @@
         </div>
     </div>
 
-    <!-- Donate QR Top Banner -->
-    <div id="donate-banner" class="donate-banner">
-        <span class="donate-banner-text">
-            <span data-i18n="donate_title">Угостить разработчика чаем ☕</span>
-        </span>
-        <button type="button" class="donate-banner-btn" onclick="toggleDonateModal(true)" data-i18n="donate_banner_btn">Поддержать</button>
-        <button type="button" class="donate-banner-close" onclick="dismissDonateBanner()" aria-label="Закрыть">✕</button>
-    </div>
-
     <!-- FULL-SCREEN RESPONSIVE APP SHELL -->
     <div class="app-shell" id="workspace">
         <!-- DESKTOP SIDEBAR (visible >= 1024px) -->
@@ -124,6 +115,15 @@
 
         <!-- MAIN WORKSPACE AREA -->
         <div class="app-main">
+            <!-- Donate QR Top Banner -->
+            <div id="donate-banner" class="donate-banner">
+                <span class="donate-banner-text">
+                    <span data-i18n="donate_title">Угостить разработчика чаем ☕</span>
+                </span>
+                <button type="button" class="donate-banner-btn" onclick="toggleDonateModal(true)" data-i18n="donate_banner_btn">Поддержать</button>
+                <button type="button" class="donate-banner-close" onclick="dismissDonateBanner()" aria-label="Закрыть">✕</button>
+            </div>
+
             <!-- MOBILE STICKY FROSTED HEADER (visible < 1024px) -->
             <header class="mobile-header">
                 <div class="mobile-header-inner">
@@ -628,7 +628,8 @@
                                             <label data-i18n="label_allow_type">Способ расчёта</label>
                                             <select id="allow-type">
                                                 <option value="fixed" data-i18n="allow_type_fixed">Фикс. сумма (₸)</option>
-                                                <option value="mrp" data-i18n="allow_type_mrp">В МРП (2027: 4 693 ₸)</option>
+                                                <option value="mrp" data-i18n="allow_type_mrp_short">В МРП</option>
+                                                <option value="percent_salary" data-i18n="allow_type_pct_salary">% от оклада</option>
                                                 <option value="percent_base" data-i18n="allow_type_pct_base">% от основной оплаты</option>
                                             </select>
                                         </div>
@@ -682,32 +683,88 @@
 
                         <!-- STICKY SUMMARY RAIL ON DESKTOP -->
                         <aside class="calc-aside-col">
-                            <section class="summary sticky-summary">
-                                <div class="summary-label" data-i18n="summary_net">Зарплата на руки (Net)</div>
-                                <div class="summary-value" id="res-net">0 ₸</div>
+                            <div class="sticky-aside-stack">
+                                <section class="summary">
+                                    <div class="summary-label" data-i18n="summary_net">Зарплата на руки (Net)</div>
+                                    <div class="summary-value" id="res-net">0 ₸</div>
 
-                                <div class="summary-sub">
-                                    <div class="sub-item">
-                                        <span class="summary-label" data-i18n="summary_gross">Всего начислено (Gross)</span>
-                                        <span class="sub-val" id="res-gross">0 ₸</span>
+                                    <div class="summary-sub">
+                                        <div class="sub-item">
+                                            <span class="summary-label" data-i18n="summary_gross">Всего начислено (Gross)</span>
+                                            <span class="sub-val" id="res-gross">0 ₸</span>
+                                        </div>
+                                        <div class="sub-item" style="text-align: right">
+                                            <span class="summary-label" data-i18n="summary_tax">Налоги и удержания</span>
+                                            <span class="sub-val" style="color: #fca5a5" id="res-tax">0 ₸</span>
+                                        </div>
                                     </div>
-                                    <div class="sub-item" style="text-align: right">
-                                        <span class="summary-label" data-i18n="summary_tax">Налоги и удержания</span>
-                                        <span class="sub-val" style="color: #fca5a5" id="res-tax">0 ₸</span>
-                                    </div>
-                                </div>
 
-                                <div class="summary-quick-actions">
-                                    <button type="button" class="summary-action-btn" onclick="openTabByName('details')" data-i18n="tab_details">Детализация</button>
-                                    <button type="button" class="summary-action-btn primary" onclick="exportPayslipPNG()" data-i18n="btn_export_png">Скачать PNG</button>
-                                </div>
-                            </section>
+                                    <div class="summary-quick-actions">
+                                        <button type="button" class="summary-action-btn" onclick="openTabByName('details')" data-i18n="tab_details">Детализация</button>
+                                        <button type="button" class="summary-action-btn primary" onclick="exportPayslipPNG()" data-i18n="btn_export_png">Скачать PNG</button>
+                                    </div>
+                                </section>
+
+                                <section class="card aside-metrics-card">
+                                    <div class="aside-metrics-grid">
+                                        <div class="aside-metric">
+                                            <span class="aside-metric-label" data-i18n="metric_hour_net">Стоимость 1 часа (Net)</span>
+                                            <span class="aside-metric-val" id="calc-hour-net">0 ₸</span>
+                                        </div>
+                                        <div class="aside-metric">
+                                            <span class="aside-metric-label" data-i18n="metric_day_net">Стоимость 1 дня (Net)</span>
+                                            <span class="aside-metric-val" id="calc-day-net">0 ₸</span>
+                                        </div>
+                                    </div>
+                                    <div class="aside-mini-rows" id="calc-aside-mini"></div>
+                                </section>
+                            </div>
                         </aside>
                     </div>
                 </div>
 
                 <!-- TAB 3: YEARLY PLANNER & UPLOAD -->
                 <div id="tab-yearly" class="tab-panel" style="display: none;">
+                    <!-- Панель ежемесячной и праздничных премий года -->
+                    <section class="card yearly-bonuses-card" id="yearly-bonuses-card">
+                        <div class="yearly-bonuses-header">
+                            <div>
+                                <div class="card-title" style="margin-bottom: 2px;" data-i18n="yearly_bonuses_title">Премии в годовом расчёте</div>
+                                <div class="field-hint" style="margin: 0;" data-i18n="yearly_bonuses_sub">Ежемесячная премия (%) и календарные / праздничные премии автоматически добавляются к нужным месяцам ниже.</div>
+                            </div>
+                            <div class="yearly-bonus-inline">
+                                <label for="yearly-bonus-percent" data-i18n="label_monthly_bonus_short">Ежемес. премия (%)</label>
+                                <input type="number" id="yearly-bonus-percent" min="0" step="0.5" placeholder="0" oninput="onYearlyBonusInput(this.value)">
+                            </div>
+                        </div>
+
+                        <div class="holiday-presets-wrap">
+                            <span class="holiday-presets-label" data-i18n="holiday_presets_label">Быстро добавить к празднику (сумму укажите свою):</span>
+                            <div class="holiday-presets-row">
+                                <button type="button" class="preset-chip" onclick="prefillHolidayBonus('preset_nauryz', 2)" data-i18n="preset_nauryz_chip">+ Наурыз (Март)</button>
+                                <button type="button" class="preset-chip" onclick="prefillHolidayBonus('preset_prof', 8)" data-i18n="preset_prof_chip">+ Проф. праздник (Сен)</button>
+                                <button type="button" class="preset-chip" onclick="prefillHolidayBonus('preset_republic', 9)" data-i18n="preset_republic_chip">+ День Республики (Окт)</button>
+                                <button type="button" class="preset-chip" onclick="prefillHolidayBonus('preset_independence', 11)" data-i18n="preset_independence_chip">+ День Независимости (Дек)</button>
+                                <button type="button" class="preset-chip" onclick="prefillHolidayBonus('preset_annual', 11)" data-i18n="preset_annual_chip">+ 13-я / Годовая (Дек)</button>
+                            </div>
+                        </div>
+
+                        <div class="yearly-bonus-form">
+                            <input type="text" id="yearly-allow-name" data-i18n-placeholder="placeholder_holiday_name" placeholder="Название премии (напр. Наурыз или Проф. праздник)">
+                            <select id="yearly-allow-schedule"></select>
+                            <select id="yearly-allow-type">
+                                <option value="fixed" data-i18n="allow_type_fixed">Фикс. сумма (₸)</option>
+                                <option value="mrp" data-i18n="allow_type_mrp_short">В МРП</option>
+                                <option value="percent_salary" data-i18n="allow_type_pct_salary">% от оклада</option>
+                                <option value="percent_base" data-i18n="allow_type_pct_base">% от основной оплаты</option>
+                            </select>
+                            <input type="number" id="yearly-allow-value" min="0" step="0.5" placeholder="0">
+                            <button type="button" class="btn-accent yearly-add-bonus-btn" onclick="addYearlyBonus()" data-i18n="btn_add_short">+ Добавить</button>
+                        </div>
+
+                        <div id="yearly-allowances-chips" class="yearly-allowances-chips"></div>
+                    </section>
+
                     <section class="card">
                         <div class="card-header-row" style="margin-bottom: 10px;">
                             <div class="card-title" style="margin-bottom: 0;"><span data-i18n="yearly_upload_title">Загрузка годового плана часов</span> (<span class="active-year-text">2026</span>)</div>
